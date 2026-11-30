@@ -2212,8 +2212,9 @@
         "portrait/0178/Sad",
         "portrait/0191/Happy",
         "portrait/0191/Sad",
-        "portrait/0224/Happy",
-        "portrait/0224/Sad",
+        "portrait/0224/0002/Happy",
+        "portrait/0224/0002/Normal",
+        "portrait/0224/0002/Sad",
         "portrait/0244/Happy",
         "portrait/0244/Sad",
         "portrait/0276/Happy",
@@ -7264,6 +7265,7 @@
         "portrait/0209/Sad",
         "portrait/0216/Happy",
         "portrait/0216/Sad",
+        "portrait/0224/0002/Normal",
         "portrait/0228/Happy",
         "portrait/0228/Sad",
         "portrait/0238/Sad",
@@ -7789,7 +7791,6 @@
         "portrait/0221/Normal",
         "portrait/0222/Normal",
         "portrait/0223/Normal",
-        "portrait/0224/Normal",
         "portrait/0225/Normal",
         "portrait/0226/Normal",
         "portrait/0227/Normal",
@@ -40596,17 +40597,17 @@
       ]
     },
     {
-      "id": "portrait/0224/Happy",
+      "id": "portrait/0224/0002/Happy",
       "kind": "portrait",
       "source": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/Happy.png",
-        "sha256": "e46fc66152c90febe69c7dd68752038a67cb99387d8e7706a7a770a543417b92",
-        "bytes": 1319
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/0002/Happy.png",
+        "sha256": "e098818463bc6db34ec8823923e07646c9a1512fcbbd6934fea1d604e58b1c78",
+        "bytes": 1440
       },
       "creditSource": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/credits.txt",
-        "sha256": "522df2e0de3fd627d3e6fbed064b7d26975dfc02e65da5037e6a1088cd5060cb",
-        "bytes": 236
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/0002/credits.txt",
+        "sha256": "d97059729ff0238156a7cb645422a0ac273ae0cd36c80c931793f01440337c2e",
+        "bytes": 257
       },
       "outputs": [
         "/img/pokemon/pmd/0224/happy.png"
@@ -40614,10 +40615,11 @@
       "contributions": [
         {
           "artistId": "276369635304275968",
-          "date": "2024-10-18 18:16:46.029149",
+          "date": "2024-10-19 04:20:49.987566",
           "status": "CUR",
           "sourceLicense": "CC_BY-NC_4",
           "contributions": [
+            "Normal",
             "Sad",
             "Joyous",
             "Happy",
@@ -40638,45 +40640,69 @@
       ]
     },
     {
-      "id": "portrait/0224/Normal",
+      "id": "portrait/0224/0002/Normal",
       "kind": "portrait",
       "source": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/Normal.png",
-        "sha256": "811c542379d6697c3dcfef8e270b526c0dc4caee42f3fe6cbfbd180f43bc305a",
-        "bytes": 1669
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/0002/Normal.png",
+        "sha256": "f2988043364e414b3270a50beb2dbf4e2fdf256597b0129faafc90ba67015978",
+        "bytes": 1789
       },
       "creditSource": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/credits.txt",
-        "sha256": "522df2e0de3fd627d3e6fbed064b7d26975dfc02e65da5037e6a1088cd5060cb",
-        "bytes": 236
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/0002/credits.txt",
+        "sha256": "d97059729ff0238156a7cb645422a0ac273ae0cd36c80c931793f01440337c2e",
+        "bytes": 257
       },
       "outputs": [
         "/img/pokemon/pmd/0224/normal.png"
       ],
       "contributions": [
         {
-          "artistId": "CHUNSOFT",
-          "date": "2020-10-07 17:58:44.010604",
+          "artistId": "861005464682889266",
+          "date": "2023-04-02 18:24:25.340888",
           "status": "CUR",
-          "sourceLicense": "Unspecified",
+          "sourceLicense": "PMDCollab_1",
           "contributions": [
             "Normal"
+          ]
+        },
+        {
+          "artistId": "276369635304275968",
+          "date": "2024-10-19 04:20:49.987566",
+          "status": "CUR",
+          "sourceLicense": "CC_BY-NC_4",
+          "contributions": [
+            "Normal",
+            "Sad",
+            "Joyous",
+            "Happy",
+            "Crying",
+            "Inspired",
+            "Sigh",
+            "Pain",
+            "Shouting",
+            "Surprised",
+            "Stunned",
+            "Angry",
+            "Teary-Eyed",
+            "Dizzy",
+            "Worried",
+            "Determined"
           ]
         }
       ]
     },
     {
-      "id": "portrait/0224/Sad",
+      "id": "portrait/0224/0002/Sad",
       "kind": "portrait",
       "source": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/Sad.png",
-        "sha256": "c56ca4b4267cc210a3998e5513e4a4b64d3eeb0175aeb8bb91edf3d8f014d5eb",
-        "bytes": 1333
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/0002/Sad.png",
+        "sha256": "03433c788ef26b441e28b6cb13a8ee47c684fdf3b0c84a97d141d73fbadfd957",
+        "bytes": 1556
       },
       "creditSource": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/credits.txt",
-        "sha256": "522df2e0de3fd627d3e6fbed064b7d26975dfc02e65da5037e6a1088cd5060cb",
-        "bytes": 236
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0224/0002/credits.txt",
+        "sha256": "d97059729ff0238156a7cb645422a0ac273ae0cd36c80c931793f01440337c2e",
+        "bytes": 257
       },
       "outputs": [
         "/img/pokemon/pmd/0224/sad.png"
@@ -40684,10 +40710,11 @@
       "contributions": [
         {
           "artistId": "276369635304275968",
-          "date": "2024-10-18 18:16:46.029149",
+          "date": "2024-10-19 04:20:49.987566",
           "status": "CUR",
           "sourceLicense": "CC_BY-NC_4",
           "contributions": [
+            "Normal",
             "Sad",
             "Joyous",
             "Happy",

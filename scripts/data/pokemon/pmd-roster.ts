@@ -448,8 +448,8 @@ export const PMD_SERPENTINES: Readonly<Record<string, string>> = {
   snom: 'Horizontal worm-like larva in Walk; the readability floor still applies.',
 };
 
-/** Retratos de una forma aprobada en lugar de la base (número de la Pokédex → forma): Golem usa el Altcolor, el de colores más fieles (pedido del usuario). */
-export const PMD_PORTRAIT_FORMS: Readonly<Record<number, string>> = { 32: '0001', 33: '0001', 76: '0002' };
+/** Retratos de una forma aprobada en lugar de la base (número de la Pokédex → forma): Golem y Octillery usan el Altcolor, el de colores más fieles (pedido del usuario). */
+export const PMD_PORTRAIT_FORMS: Readonly<Record<number, string>> = { 32: '0001', 33: '0001', 76: '0002', 224: '0002' };
 
 export type Movement = 'walk' | 'run' | 'burrow' | 'roll' | 'stagger' | 'zigzag' | 'drift' | 'hop' | 'hover';
 export interface PresentationDecision {
