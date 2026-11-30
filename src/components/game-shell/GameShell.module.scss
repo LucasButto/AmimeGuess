@@ -111,6 +111,9 @@
   &#{&}[data-variant] {
     --_fill: var(--series-fill, #{t.token('accent-secondary')});
     --_ink: var(--series-ink, #{t.token('accent-secondary-ink')});
+    // La forma de "Cómo se juega" y del selector de modo (la de los chips del tema), no la de los demás botones.
+    --_clip: #{t.token('clip-chip')};
+    --_radius: #{t.token('chip-radius')};
   }
   > svg { inline-size: 1.25rem; block-size: 1.25rem; }
 }
