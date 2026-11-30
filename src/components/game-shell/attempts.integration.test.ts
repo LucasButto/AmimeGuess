@@ -87,7 +87,7 @@ describe('derrotas de puntaje', () => {
     save([entities[0].id], 'lost');
     const html = renderToStaticMarkup(h(HigherLowerBoard, { session: { ...session, attemptLimit: 1 }, metric: { key: 'value', label: 'Value', question: 'Higher?' }, rounds: [{ a: entities[0], b: entities[1], aValue: 0, bValue: 1 }] }));
     expect(html).toContain('data-ended="true"');
-    expect(html).toContain('data-correct="false"');
+    expect(html).toContain('Fallaste: Entity 1 tenía el valor mayor.');
     const summary = renderToStaticMarkup(h(ResultPanel, { won: false, attempts: 1, score: 0, answer: { label: 'Answer' }, streak: 0, getShareText: () => '' }));
     expect(summary).toContain('data-won="false"');
     expect(summary).toContain('Fin de la racha');

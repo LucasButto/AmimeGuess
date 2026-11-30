@@ -69,7 +69,7 @@
   --_fill: #{t.token('surface-panel')};
   --_edge: #{t.token('frame-color')};
   @include m.touch-target;
-  @include m.pixel-frame($fill: var(--_fill), $outer: var(--_edge), $inner: t.token('frame-inner'));
+  @include m.pixel-frame($fill: var(--_fill), $outer: var(--_edge), $inner: var(--_inner, #{t.token('frame-inner')}));
   display: flex;
   align-items: center;
   gap: t.$space-4;
@@ -101,7 +101,14 @@
     color: t.token('ink');
   }
 
-  // El resultado se marca con borde y fondo, y además con texto e ícono (ver `badge`).
+  // Teléfono: la marcada, antes de confirmar.
+  &[data-selected='true'] {
+    --_edge: #{t.token('accent-secondary')};
+    --_inner: #{t.token('accent-secondary')};
+    --_fill: color-mix(in srgb, #{t.token('accent-secondary')} 20%, #{t.token('surface-panel')});
+  }
+
+  // El resultado se marca con borde y fondo, y además con texto (ver `badge`).
   &[data-winner='true'] {
     --_edge: #{t.token('cell-correct')};
     --_fill: color-mix(in srgb, #{t.token('cell-correct')} 28%, #{t.token('surface-panel')});
@@ -178,6 +185,24 @@
     color: t.token('cell-ink');
     background: t.token('cell-correct');
   }
+
+  // Opciones apiladas: "Tu elección" va sobre el borde de arriba, a la derecha, sin sumarle alto a la opción.
+  // Lado a lado hay ancho de sobra y queda junto al otro cartel.
+  &[data-kind='picked'] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: t.$space-4;
+    line-height: t.$line-height-tight;
+    transform: translateY(-40%);
+    border: t.token('rule-width') solid t.token('frame-color');
+
+    @include side-by-side {
+      position: static;
+      line-height: inherit;
+      transform: none;
+      border: 0;
+    }
+  }
 }
 
 // El tachado del que no era: por defecto no se ve; una piel puede dibujarlo (con `data-part='strike'`).
@@ -185,37 +210,15 @@
   display: none;
 }
 
+// El cartel del error (o de la rendición): la franja de la izquierda y el anillo, del color del error.
 .outcome {
-  // Antes de elegir, invisible: solo guarda su lugar.
-  &[data-pending='true'] {
-    visibility: hidden;
-  }
-
-  // La franja de la izquierda dice con color lo que el texto dice con palabras: acierto o error.
-  --_mark: #{t.token('cell-incorrect')};
-  &[data-correct='false'] {
-    --frame-dialog-inner: #{t.token('cell-incorrect')};
-  }
+  --frame-dialog-inner: #{t.token('cell-incorrect')};
   @include m.pixel-frame(
-    $fill: (linear-gradient(to right, var(--_mark) 0 #{t.token('result-mark-width')}, transparent #{t.token('result-mark-width')}), t.token('surface-dialog')),
+    $fill: (linear-gradient(to right, #{t.token('cell-incorrect')} 0 #{t.token('result-mark-width')}, transparent #{t.token('result-mark-width')}), t.token('surface-dialog')),
     $inner: t.token('frame-dialog-inner')
   );
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: t.$space-3;
   padding: calc(#{t.$space-4} + #{t.token('frame-width')} + #{t.token('frame-inner-width')});
   padding-inline-start: calc(#{t.$space-4} + #{t.token('frame-width')} + #{t.token('result-mark-width')});
-
-  &[data-correct='true'] {
-    --_mark: #{t.token('cell-correct')};
-  }
-
-  @include bp.min-width('sm') {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 .outcomeText {

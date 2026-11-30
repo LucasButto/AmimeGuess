@@ -965,9 +965,9 @@ export const es = {
     higher: "Mayor",
     picked: "Tu elección",
     next: "Siguiente",
+    confirm: "Confirmar elección",
     correct: "¡Correcto!",
     wrong: (winner: string) => `Fallaste: ${winner} tenía el valor mayor.`,
-    perfect: "¡Acertaste todas las rondas!",
     noRounds:
       "Con estos filtros no hay pares para comparar. Activá más series.",
     announceCorrect: (name: string) =>

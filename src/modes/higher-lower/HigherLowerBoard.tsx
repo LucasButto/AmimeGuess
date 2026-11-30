@@ -122,8 +122,10 @@ export function HigherLowerBoard({ session, metric, rounds: initialRounds, exten
   const ended = progress.ended || surrendered || stoppedWon;
   const revealed = ended || awaitingNext;
   const nextRef = useRef<HTMLButtonElement>(null);
-  // En el teléfono (diseño de app) "Siguiente" va en la barra inferior y no en el medio de las dos tarjetas.
+  // En el teléfono (diseño de app) la acción va en la barra inferior: tocar una opción solo la marca y se confirma abajo (un
+  // toque sin querer no juega la ronda), y "Siguiente" va ahí y no en el medio de las dos tarjetas.
   const phone = useDockTarget() !== null;
+  const [selected, setSelected] = useState<string | null>(null);
   const firstOptionRef = useRef<HTMLButtonElement>(null);
 
   // Si la partida ya había terminado al montarse (se recargó la página), el marco tiene que
@@ -138,6 +140,7 @@ export function HigherLowerBoard({ session, metric, rounds: initialRounds, exten
   const round = rounds[Math.min(index, rounds.length - 1)];
   const winner = winnerOf(round);
   const picked = picks[index];
+  const marked = phone && !revealed && (selected === round.a.id || selected === round.b.id) ? selected : null;
 
   // El foco acompaña al juego: al elegir pasa a "Siguiente" y, al seguir, vuelve a las opciones.
   useEffect(() => {
@@ -178,6 +181,7 @@ export function HigherLowerBoard({ session, metric, rounds: initialRounds, exten
 
     setRounds(nextRounds);
     setPicks(next);
+    setSelected(null);
     if (session.practice) setRecord(Math.max(record, saveRecord(getLocalStorage(), bestKey, nextProgress.score)));
     writeState(getLocalStorage(), ctx, { attempts: next, result: nextProgress.ended ? nextProgress.failedAt === null ? 'won' : 'lost' : 'playing' });
     if (nextProgress.ended) onFinish(reportOf(next, nextProgress, nextRounds, metric, true));
@@ -200,7 +204,9 @@ export function HigherLowerBoard({ session, metric, rounds: initialRounds, exten
     onFinish({ ...reportOf(picks, { ...progress, ended: true, failedAt: null }, rounds, metric, true), won: true });
   });
 
-  const status = surrendered ? es.shell.surrender.ended : !revealed
+  // Una derrota por errores también queda guardada como perdida: al recargar sigue diciendo en qué se falló, no "Te rendiste".
+  const gaveUp = surrendered && progress.failedAt === null;
+  const status = gaveUp ? es.shell.surrender.ended : !revealed
     ? ''
     : picked === winner.id
       ? es.higherLower.announceCorrect(winner.name.es)
@@ -254,7 +260,8 @@ export function HigherLowerBoard({ session, metric, rounds: initialRounds, exten
             revealed={revealed}
             isWinner={entity.id === winner.id}
             isPicked={entity.id === picked}
-            onChoose={choose}
+            selected={phone && !revealed ? entity.id === marked : undefined}
+            onChoose={phone ? (id) => setSelected((current) => (current === id ? null : id)) : choose}
             buttonRef={position === 0 ? firstOptionRef : undefined}
           />
         ))}
@@ -266,20 +273,16 @@ export function HigherLowerBoard({ session, metric, rounds: initialRounds, exten
         )}
       </div>
 
-      {awaitingNext && !ended && <DockAction label={es.higherLower.next} buttonRef={nextRef} onClick={advance} />}
+      {!ended && (awaitingNext
+        ? <DockAction label={es.higherLower.next} buttonRef={nextRef} onClick={advance} />
+        : <DockAction label={es.higherLower.confirm} onClick={() => marked !== null && choose(marked)} disabled={marked === null} />)}
 
-      {/* Antes de elegir ya ocupa su lugar (invisible, con el texto de un acierto): mostrar el resultado no mueve la página. */}
-      <div className={styles.outcome} data-correct={picked === winner.id} data-pending={!revealed}>
-        <p className={styles.outcomeText}>
-          {surrendered ? es.shell.surrender.ended : !revealed
-            ? es.higherLower.correct
-            : ended && progress.failedAt === null && !session.versus
-              ? es.higherLower.perfect
-              : picked === winner.id
-                ? es.higherLower.correct
-                : es.higherLower.wrong(winner.name.es)}
-        </p>
-      </div>
+      {/* Solo al fallar o rendirse: el acierto ya lo dice la propia opción. */}
+      {(surrendered || (revealed && picked !== undefined && picked !== winner.id)) && (
+        <div className={styles.outcome}>
+          <p className={styles.outcomeText}>{gaveUp ? es.shell.surrender.ended : es.higherLower.wrong(winner.name.es)}</p>
+        </div>
+      )}
 
       <VisuallyHidden role="status">{status}</VisuallyHidden>
     </div>
@@ -297,6 +300,8 @@ interface OptionProps {
   revealed: boolean;
   isWinner: boolean;
   isPicked: boolean;
+  /** Teléfono, antes de confirmar: si es la marcada. `undefined` cuando tocar elige directo o la ronda ya está resuelta. */
+  selected?: boolean;
   onChoose: (id: string) => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }
@@ -307,7 +312,7 @@ function meterLevel(share: number): 'high' | 'mid' | 'low' {
 }
 
 /** Una de las dos opciones: se toca para elegirla y, ya elegida, muestra su valor y si era la mayor. */
-function Option({ entity, value, max, metric, sizer, revealed, isWinner, isPicked, onChoose, buttonRef }: OptionProps) {
+function Option({ entity, value, max, metric, sizer, revealed, isWinner, isPicked, selected, onChoose, buttonRef }: OptionProps) {
   const { skin } = useSkin();
   const marks = skin.cellMarks;
   const share = max > 0 ? Math.max(0, value) / max : 0;
@@ -320,6 +325,8 @@ function Option({ entity, value, max, metric, sizer, revealed, isWinner, isPicke
       data-revealed={revealed}
       data-winner={revealed && isWinner}
       data-picked={revealed && isPicked}
+      data-selected={selected}
+      aria-pressed={selected}
       disabled={revealed}
       onClick={() => onChoose(entity.id)}
     >
@@ -347,8 +354,7 @@ function Option({ entity, value, max, metric, sizer, revealed, isWinner, isPicke
             {/* El resultado va en texto con su ícono: no depende del color. */}
             {isWinner && (
               <span className={styles.badge} data-kind="winner">
-                {marks !== 'arrows' && '✓ '}
-                {es.higherLower.higher}
+                {isPicked ? es.higherLower.correct : `${marks !== 'arrows' ? '✓ ' : ''}${es.higherLower.higher}`}
               </span>
             )}
             {isPicked && <span className={styles.badge} data-kind="picked">{es.higherLower.picked}</span>}
