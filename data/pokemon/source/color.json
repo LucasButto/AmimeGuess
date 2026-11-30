@@ -1,0 +1,366 @@
+[
+  {
+    "id": "pikachu-cuerpo",
+    "entity": "pikachu",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.503,
+        0.7
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "bulbasaur-cuerpo",
+    "entity": "bulbasaur",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.517,
+        0.349
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "squirtle-cuerpo",
+    "entity": "squirtle",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.356,
+        0.147
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "charizard-cuerpo",
+    "entity": "charizard",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.233,
+        0.692
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "gengar-cuerpo",
+    "entity": "gengar",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.483,
+        0.362
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "togepi-cuerpo",
+    "entity": "togepi",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.708,
+        0.341
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "ampharos-cuerpo",
+    "entity": "ampharos",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.405,
+        0.702
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "scizor-cuerpo",
+    "entity": "scizor",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.78,
+        0.124
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "mudkip-cuerpo",
+    "entity": "mudkip",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.47,
+        0.485
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "treecko-cuerpo",
+    "entity": "treecko",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.677,
+        0.776
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "blaziken-cuerpo",
+    "entity": "blaziken",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.558,
+        0.454
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "altaria-cuerpo",
+    "entity": "altaria",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.396,
+        0.263
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "piplup-cuerpo",
+    "entity": "piplup",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.397,
+        0.185
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "lucario-cuerpo",
+    "entity": "lucario",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.511,
+        0.632
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "garchomp-cuerpo",
+    "entity": "garchomp",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.792,
+        0.501
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "snivy-cuerpo",
+    "entity": "snivy",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.534,
+        0.704
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "tepig-cuerpo",
+    "entity": "tepig",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.409,
+        0.683
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "chandelure-llamas",
+    "entity": "chandelure",
+    "part": "las llamas",
+    "seeds": [
+      [
+        0.538,
+        0.327
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "greninja-cuerpo",
+    "entity": "greninja",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.573,
+        0.56
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "froakie-cuerpo",
+    "entity": "froakie",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.278,
+        0.419
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "talonflame-cuerpo",
+    "entity": "talonflame",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.312,
+        0.505
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "rowlet-mono",
+    "entity": "rowlet",
+    "part": "el moño",
+    "seeds": [
+      [
+        0.343,
+        0.612
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "mimikyu-disfraz",
+    "entity": "mimikyu",
+    "part": "el disfraz",
+    "seeds": [
+      [
+        0.407,
+        0.673
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "popplio-cuerpo",
+    "entity": "popplio",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.501,
+        0.653
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "grookey-cuerpo",
+    "entity": "grookey",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.505,
+        0.687
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "sobble-cuerpo",
+    "entity": "sobble",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.446,
+        0.458
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "corviknight-cuerpo",
+    "entity": "corviknight",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.501,
+        0.534
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "sprigatito-cuerpo",
+    "entity": "sprigatito",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.554,
+        0.528
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "fuecoco-cuerpo",
+    "entity": "fuecoco",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.638,
+        0.745
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "tinkaton-martillo",
+    "entity": "tinkaton",
+    "part": "el martillo",
+    "seeds": [
+      [
+        0.704,
+        0.415
+      ],
+      [
+        0.485,
+        0.452
+      ]
+    ],
+    "verified": false
+  }
+]
