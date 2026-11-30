@@ -82,6 +82,8 @@
 
 // Teléfono: "Cómo se juega" y el botón de los filtros, uno debajo del otro y a todo el ancho, debajo del selector de modo.
 .phoneActions {
+  // El botón mide su letra contra este ancho (`cqi`).
+  container-type: inline-size;
   display: grid;
   gap: t.$space-2;
 
@@ -94,28 +96,31 @@
 
 // Abre la hoja "Configurar partida" (series y configuración del modo): el nombre a la izquierda y, a la derecha, con cuántas
 // series se juega. Una piel puede darle su color con `--series-fill` y `--series-ink` (Naruto: el cuero del Libro Bingo).
+// Siempre en un renglón: la letra es la del tema (y la del tamaño de texto elegido) mientras entre, y si no, se achica
+// con el ancho del botón. `--series-ems` es lo que miden los dos textos juntos, en `em`; una piel con letra más angosta
+// la baja para achicar menos (Pokémon).
 .seriesButton {
-  --_pad-inline: #{t.$space-3};
+  --_pad-inline: #{t.$space-2};
   position: relative;
   gap: t.$space-2;
-  font-size: t.$font-size-sm;
+  font-size: min(#{t.$font-size-sm}, calc((100cqi - 4.25rem) / var(--series-ems, 14.2)));
   font-weight: t.$font-weight-medium;
+  white-space: nowrap;
   text-align: start;
   @include m.hover-tint(14%);
   &#{&}[data-variant] {
     --_fill: var(--series-fill, #{t.token('accent-secondary')});
     --_ink: var(--series-ink, #{t.token('accent-secondary-ink')});
   }
+  > svg { inline-size: 1.25rem; block-size: 1.25rem; }
 }
 
 .seriesLabel {
   flex: 1 1 auto;
-  min-inline-size: 0;
 }
 
 .seriesNow {
   flex: none;
-  white-space: nowrap;
   opacity: 0.85;
 }
 

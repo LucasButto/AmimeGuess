@@ -114,6 +114,8 @@
   --chip-on-edge: var(--palette-frame);
   // "Cómo se juega" no usa el cian de los chips: va en el rojo vivo del ícono de elegir de la Pokédex.
   --how-to-fill: var(--palette-red-bright);
+  // "Configurar partida": Jersey 10 es angosta y la letra se puede achicar menos que la general.
+  --series-ems: 11.6;
 
   // Botones de volver: todo blanco con borde negro, sin el aro celeste de adentro.
   --nav-fill: var(--palette-white);
