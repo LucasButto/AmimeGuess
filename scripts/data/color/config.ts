@@ -37,6 +37,11 @@ export const SEGMENT = {
   minPiece: 0.003,
   /** Un grupo con menos que esta fracción de los píxeles válidos no es una zona. */
   minRegion: 0.004,
+  /**
+   * Una pieza chica del color elegido (más chica que `minPiece`, por ejemplo la mancha de la cola de Fuecoco) entra igual
+   * en la máscara si tiene al menos esta fracción de los píxeles válidos: la máscara cubre todo lo que tiene ese color.
+   */
+  minSpot: 0.001,
 } as const;
 
 /**

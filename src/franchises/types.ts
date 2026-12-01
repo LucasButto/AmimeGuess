@@ -12,6 +12,7 @@ import type { TextClueConfig } from '../modes/text-clue/types';
 import type { TimelineConfig } from '../modes/timeline/types';
 import type { StatBuilderConfig } from '../modes/stat-builder/types';
 import type { CategoryBoardConfig } from '../modes/category-board/types';
+import type { ColorGuessConfig } from '../modes/color-guess/types';
 
 /** Los motores de juego (SPEC 3.2). Ninguno contiene lógica de una franquicia. */
 export type EngineId =
@@ -24,7 +25,8 @@ export type EngineId =
   | 'connections'
   | 'quiz'
   | 'stat-builder'
-  | 'category-board';
+  | 'category-board'
+  | 'color-guess';
 
 /** Los íconos de modo del versus (recortados por `scripts/versus/extract-mode-icons.py`). */
 export type VersusModeIcon =
@@ -48,6 +50,8 @@ export type VersusModeIcon =
 export interface ModeConfig {
   readonly categoryBoard?: CategoryBoardConfig;
   readonly statBuilder?: StatBuilderConfig;
+  /** Metas y escala del puntaje, solo para los modos con motor `color-guess`. */
+  readonly colorGuess?: ColorGuessConfig;
   /** Límite base editable en data/mode.json; los filtros ajustan los modos de adivinar. */
   readonly try?: number;
   /** Segmento de URL: /<franquicia>/<slug>. Estable, nunca se reutiliza. */

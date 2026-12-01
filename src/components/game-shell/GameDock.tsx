@@ -70,6 +70,8 @@ interface DockActionProps {
   onClick: () => void;
   disabled?: boolean;
   buttonRef?: Ref<HTMLButtonElement>;
+  /** Lo que va en la barra arriba del botón y con él (por ejemplo, los controles de color de un modo). */
+  before?: ReactNode;
 }
 
 /**
@@ -77,14 +79,17 @@ interface DockActionProps {
  * barra (escritorio, o sin el diseño de app) no dibuja nada: la acción se queda en el tablero. Quien la usa decide con
  * `useDockTarget()` si además esconde su propio botón del tablero.
  */
-export function DockAction({ label, detail, onClick, disabled, buttonRef }: DockActionProps) {
+export function DockAction({ label, detail, onClick, disabled, buttonRef, before }: DockActionProps) {
   const target = useDockTarget();
   if (!target) return null;
   return createPortal(
-    <button type="button" ref={buttonRef} className={styles.action} disabled={disabled} onClick={onClick} data-dock-action="">
-      <span className={styles.label}>{label}</span>
-      {detail && <span className={styles.detail}>{detail}</span>}
-    </button>,
+    <>
+      {before}
+      <button type="button" ref={buttonRef} className={styles.action} disabled={disabled} onClick={onClick} data-dock-action="">
+        <span className={styles.label}>{label}</span>
+        {detail && <span className={styles.detail}>{detail}</span>}
+      </button>
+    </>,
     target,
   );
 }

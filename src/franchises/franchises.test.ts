@@ -6,8 +6,8 @@ describe('configs de franquicia', () => {
     expect(franchises.map((f) => f.slug)).toEqual(['pokemon', 'dragon-ball', 'naruto', 'yugioh']);
   });
 
-  it('la cantidad de modos es 8, 8, 11 y 11, con Casillas y Conexiones en Dragon Ball y Naruto', () => {
-    expect(franchises.map((f) => f.modes.length)).toEqual([8, 8, 11, 11]);
+  it('la cantidad de modos es 9, 8, 11 y 11, con Color en Pokémon y Casillas y Conexiones en Dragon Ball y Naruto', () => {
+    expect(franchises.map((f) => f.modes.length)).toEqual([9, 8, 11, 11]);
   });
 
   it('los slugs de modo no se repiten dentro de una franquicia', () => {

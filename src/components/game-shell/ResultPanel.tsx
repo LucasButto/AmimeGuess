@@ -17,6 +17,8 @@ interface ResultPanelProps {
   attempts: number;
   /** Solo en modos de puntaje: los aciertos seguidos. Cambia el título y el resumen, y la respuesta pasa a ser una frase libre. */
   score?: number;
+  /** El resumen que aporta el modo (`FinishReport.summary`), en lugar del de intentos o puntaje. */
+  summary?: string;
   /** La respuesta del reto, para revelarla. */
   answer: AnswerInfo;
   /** Racha vigente de días con alguna victoria en este modo. */
@@ -38,7 +40,7 @@ interface ResultPanelProps {
  * cuadro de diálogo del tema (Panel `dialog`). Al ganar un reto de intentos, el slot `WinCelebration` del
  * tema puede festejar sobre la imagen y debajo del resumen, y `StreakDisplay` muestra la racha a su manera.
  */
-export function ResultPanel({ won, attempts, score, answer, streak, getShareText, leadingAction, actions, practice = false, titleOverride, answerIsSentence = false, inSheet = false }: ResultPanelProps) {
+export function ResultPanel({ won, attempts, score, summary, answer, streak, getShareText, leadingAction, actions, practice = false, titleOverride, answerIsSentence = false, inSheet = false }: ResultPanelProps) {
   const { skin } = useSkin();
   const { WinCelebration, StreakDisplay } = skin.slots;
   const Frame = inSheet ? 'section' : Panel;
@@ -71,7 +73,7 @@ export function ResultPanel({ won, attempts, score, answer, streak, getShareText
           {/* En un modo de puntaje la respuesta es una frase libre y puede no haber ninguna. */}
           {scored || answerIsSentence ? answer.label && <p>{answer.label}</p> : !namesAnswer && <p>{es.shell.result.answerWas(answer.label, answer.detail)}</p>}
           <p className={styles.summary}>
-            {practice
+            {summary ?? (practice
               ? scored
                 ? es.shell.practice.scoreSummary(score)
                 : won
@@ -81,7 +83,7 @@ export function ResultPanel({ won, attempts, score, answer, streak, getShareText
                 ? inSheet ? es.shell.result.scoreSummarySheet(score, streak) : es.shell.result.scoreSummary(score, streak)
                 : won
                   ? es.shell.result.wonSummary(attempts, streak)
-                  : es.shell.result.lostSummary}
+                  : es.shell.result.lostSummary)}
           </p>
           {inSheet && answer.note && (
             <section className={styles.note} data-part="result-note">

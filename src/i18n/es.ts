@@ -5,6 +5,11 @@ import type { ModeCardState, ThemeFont } from '@/franchises/types';
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? one : many;
 
+/** Un puntaje con dos decimales y coma: 8,53. */
+const decimal = (value: number) => value.toFixed(2).replace(".", ",");
+/** Una meta sin ceros de más: 8, 8,5. */
+const goalText = (value: number) => String(value).replace(".", ",");
+
 export const es = {
   categoryBoard: {
     name: "Casillas",
@@ -168,6 +173,7 @@ export const es = {
       moveset:
         "Adiviná el Pokémon que puede aprender los movimientos de la lista.",
       estadisticas: "Elegí seis estadísticas para superar la meta de puntos.",
+      color: "Buscale el color a una parte de tres Pokémon con tono, saturación y brillo.",
     },
     "dragon-ball": {
       casillas:
@@ -1124,6 +1130,60 @@ export const es = {
         "En una sala podés seguir eligiendo: cada opción incorrecta queda marcada y cada una que elegís cuenta como un intento, hasta dar con la correcta.",
       hover: "Pasá el cursor por un nombre para ver al personaje.",
     },
+  },
+  // Modo Color (motor `color-guess`, SPEC "Modo Color").
+  colorGuess: {
+    question: (part: string, name: string) => `¿De qué color es ${part} de ${name}?`,
+    round: (current: number, total: number) => `Ronda ${current} de ${total}`,
+    difficulty: "Dificultad",
+    levels: ["Fácil", "Normal", "Difícil"] as const,
+    levelGoal: (goal: number) => `Meta: más de ${goalText(goal)}`,
+    difficultyHelp:
+      "Las tres dificultades tienen 3 rondas: cambia el promedio que hay que superar. Cada una es otro reto del día, con otros personajes.",
+    controls: "Controles de color",
+    hue: "Tono",
+    saturation: "Saturación",
+    brightness: "Brillo",
+    hueValue: (value: number) => `${value}°`,
+    percentValue: (value: number) => `${value} %`,
+    confirm: "Confirmar color",
+    next: "Siguiente",
+    viewResult: "Ver resultado",
+    yours: "Tu color",
+    correct: "Correcto",
+    score: (value: number) => `${decimal(value)} / 10`,
+    scoreLabel: "Puntaje de la ronda",
+    // Rótulo corto del medidor del puntaje (en Pokémon, la barra de PS).
+    meterLabel: "PS",
+    hint: "Ayuda",
+    hintAsk: "Ayuda (−1 punto)",
+    hintWarning:
+      "La ayuda marca en el tono una franja de 60° donde está el color correcto y le resta 1 punto a esta ronda.",
+    hintConfirm: "Usar la ayuda",
+    hintCancel: "Cancelar",
+    hintUsed: "El tono correcto está en la franja marcada (−1 punto).",
+    hintBand: (start: number, end: number) => `Ayuda: el tono está entre ${start}° y ${end}°`,
+    picture: (part: string, name: string) => `${name}, con ${part} pintado del color elegido`,
+    original: (name: string) => `${name}, con sus colores originales`,
+    won: "¡Superaste la meta!",
+    lost: "No llegaste a la meta",
+    average: (value: number) => `Promedio: ${decimal(value)}`,
+    result: (average: number, goal: number) =>
+      `Promedio ${decimal(average)} de 10. La meta era más de ${goalText(goal)}.`,
+    summary: (level: string, scores: readonly number[]) =>
+      `${level} · Rondas: ${scores.map(decimal).join(" · ")}`,
+    roundsTitle: "Tus rondas",
+    roundLine: (name: string, part: string, score: number, hint: boolean) =>
+      `${name} · ${part}: ${decimal(score)}${hint ? " (con ayuda)" : ""}`,
+    shareLine: (level: string, average: number) => `${level} · Promedio ${decimal(average)} / 10`,
+    noRounds:
+      "Con estos filtros no hay personajes suficientes para el reto. Activá más series.",
+    help: (goals: readonly number[]) => [
+      "Cada día hay 3 rondas. En cada una ves un personaje con una parte en gris y le buscás el color con los controles de tono, saturación y brillo: la imagen se pinta mientras los movés.",
+      "Cada ronda tiene un solo envío. Cuanto más cerca del color correcto, más puntos, de 0 a 10. Después ves tu color al lado del correcto y la imagen original.",
+      "La ayuda marca en el tono una franja de 60° donde está el color correcto y le resta 1 punto a esa ronda.",
+      `Ganás si el promedio de las 3 rondas supera la meta de tu dificultad: más de ${goalText(goals[0])} en Fácil, más de ${goalText(goals[1])} en Normal y más de ${goalText(goals[2])} en Difícil. Cada dificultad es otro reto del día.`,
+    ],
   },
   shell: {
     filters: "Filtros del juego",

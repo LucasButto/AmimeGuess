@@ -149,6 +149,13 @@ export interface FinishReport {
   readonly sheetDelayMs?: number;
   /** Versus, Estadísticas: el total de cada combinación, en orden. */
   readonly scores?: readonly number[];
+  /**
+   * El resumen del resultado en lugar del de siempre ("Lo resolviste en N intentos"), para un modo que no se mide en
+   * intentos (por ejemplo, un promedio de puntajes). La racha se sigue mostrando aparte.
+   */
+  readonly summary?: string;
+  /** La línea del resultado en el texto para compartir, en lugar de la de intentos. Sin la respuesta, igual que la grilla. */
+  readonly shareLine?: string;
   /** Versus: la partida terminó porque se acabó el tiempo (`versus.stop: 'timeUp'`). */
   readonly timedOut?: boolean;
   /** Se terminó con Rendirse (o por tiempo agotado, que también pasa por ahí): el versus lo distingue de un fallo. */

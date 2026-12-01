@@ -95,8 +95,24 @@
     box-shadow: 0 -0.25rem 0 t.token('frame-inner');
     &:empty { block-size: 0; padding: 0; border: 0; box-shadow: none; overflow: hidden; }
     > * { flex: 1; min-inline-size: 0; }
+    // Con controles arriba del botón (el modo Color): en columna, el botón con su alto y los controles con el resto.
+    &:has([data-dock-tall]) { flex-direction: column; gap: t.$space-2; }
+    &:has([data-dock-tall]) > [data-dock-action] { flex: none; }
+    // En horizontal no hay alto para apilarlos: los controles en fila y el botón a la derecha.
+    @include bp.landscape {
+      &:has([data-dock-tall]) { flex-direction: row; align-items: center; }
+      &:has([data-dock-tall]) > [data-dock-tall] { flex: 3; }
+      &:has([data-dock-tall]) > [data-dock-action] { flex: 1; align-self: stretch; }
+    }
   }
   @include m.app-shell-desktop { display: none; }
+}
+
+// Una barra con controles arriba del botón (`data-dock-tall`, el modo Color) mide lo que ellos y no tiene el tope del 17 %:
+// 3 controles y el botón en vertical; en horizontal, los controles en fila. Una piel puede cambiar los dos altos.
+.page[data-shell='app']:has([data-dock-tall]) {
+  --app-dock-h: calc(var(--dock-tall-h, 14rem) + env(safe-area-inset-bottom));
+  @include bp.landscape { --app-dock-h: calc(var(--dock-tall-h-landscape, 6rem) + env(safe-area-inset-bottom)); }
 }
 
 .appBar {

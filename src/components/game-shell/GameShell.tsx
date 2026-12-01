@@ -284,6 +284,7 @@ export function GameShell({
       won: report.won,
       attempts: report.attempts,
       score: report.score,
+      outcome: report.shareLine,
       // Las marcas de acierto, parcial y error, con los emojis del tema de la franquicia.
       grid: gridKind === 'marks' ? themeGrid(report.grid, skin.shareEmojis) : report.grid,
       url: buildShareUrl(window.location.href, filterKey),
@@ -529,6 +530,7 @@ export function GameShell({
             won={report.won}
             attempts={report.attempts}
             score={report.score}
+            summary={report.summary}
             answer={report.answer}
             streak={activeStreak(stats, day)}
             getShareText={getShareText}
@@ -604,6 +606,7 @@ export function GameShell({
             won={report.won}
             attempts={report.attempts}
             score={report.score}
+            summary={report.summary}
             answer={report.answer}
             streak={activeStreak(stats, day)}
             getShareText={getShareText}

@@ -54,6 +54,12 @@
         "name": "Estadísticas",
         "status": true,
         "try": 4
+      },
+      {
+        "slug": "color",
+        "name": "Color",
+        "status": false,
+        "try": 1
       }
     ]
   },

@@ -4,6 +4,7 @@ import { allFranchises, getFranchise } from '@/franchises';
 import { loadFranchiseData } from '@/franchises/data';
 import { appShellEnabled } from '@/franchises/visibility';
 import { es } from '@/i18n/es';
+import { isVersusMode } from '@/versus/config';
 import { modeStatus } from '../[mode]/playable';
 import { VersusDev } from './VersusDev';
 
@@ -26,7 +27,7 @@ export default async function VersusDevPage({
   const franchise = visible && allFranchises.find((candidate) => candidate.slug === slug);
   if (!franchise) notFound();
   const data = await loadFranchiseData(franchise.slug);
-  const playable = franchise.modes.filter((mode) => modeStatus(franchise, mode, data) === 'playable');
+  const playable = franchise.modes.filter(isVersusMode).filter((mode) => modeStatus(franchise, mode, data) === 'playable');
   const modes = playable.map((mode) => ({ slug: mode.slug, name: mode.name, available: true }));
   const raw = await searchParams;
   const query = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]));

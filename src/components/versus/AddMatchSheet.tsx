@@ -15,7 +15,7 @@ import { minimumPoolOf, modePoolNoun, modePoolSize } from '@/franchises/pool';
 import type { FranchiseConfig, ModeConfig } from '@/franchises/types';
 import { es } from '@/i18n/es';
 import { levelsOf } from '@/modes/timeline/logic';
-import { LIMITS, defaultTimeLimit, type Modality, type VersusOptions } from '@/versus/config';
+import { LIMITS, defaultTimeLimit, isVersusMode, type Modality, type VersusOptions } from '@/versus/config';
 import { dataOf } from './catalog';
 import { variantsOf } from './describe';
 import { newBlock, parseClock, setBlockTime, type Block } from './draft';
@@ -140,7 +140,7 @@ export function AddMatchSheet({ open, onClose, remaining, nextId, onAdd, single,
     setManga(storedFlag('manga', next.slug));
   }
 
-  const playable = useMemo(() => (franchise && data && data !== 'error' ? franchise.modes.filter((mode) => modeStatus(franchise, mode, data) === 'playable') : []), [franchise, data]);
+  const playable = useMemo(() => (franchise && data && data !== 'error' ? franchise.modes.filter(isVersusMode).filter((mode) => modeStatus(franchise, mode, data) === 'playable') : []), [franchise, data]);
   const mode = playable.find((candidate) => candidate.slug === modeSlug);
   const variants = mode ? variantsOf(mode) : null;
   const loadedData = data && data !== 'error' ? data : null;

@@ -154,6 +154,8 @@ export const pokemonConfig = {
         { key: 'ataqueEspecial', label: 'Ataque especial' }, { key: 'defensaEspecial', label: 'Defensa especial' }, { key: 'velocidad', label: 'Velocidad' },
       ] },
     },
+    // Modo Color (SPEC "Modo Color", sesión 36): metas de fácil, normal y difícil y la `D` del puntaje (se calibran acá).
+    { slug: 'color', name: 'Color', engine: 'color-guess', colorGuess: { goals: [8, 8.5, 9], scale: 0.4 } },
   ],
   // Retro de Game Boy Advance (sesión 15): paleta corta y plana, panel crema con tinta oscura, marcos negros
   // y rojo de Poké Ball. La piel (theme/) la usa a través de los tokens y de las variables --palette-*.

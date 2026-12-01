@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { modeStatus } from '@/app/[franchise]/[mode]/playable';
 import { franchises } from '@/franchises';
 import { loadFranchiseData, type FranchiseData } from '@/franchises/data';
-import type { Partida, VersusConfig } from '@/versus/config';
+import { isVersusMode, type Partida, type VersusConfig } from '@/versus/config';
 import { isValidForSite, partidaErrors, type SiteCatalog } from './site';
 
 let catalog: SiteCatalog;
@@ -23,7 +23,7 @@ const config = (partidas: Partida[]): VersusConfig => ({
 describe('isValidForSite', () => {
   it('acepta todos los modos jugables con todas sus series', () => {
     for (const franchise of catalog.franchises) {
-      for (const mode of franchise.modes.filter((item) => modeStatus(franchise, item, catalog.data[franchise.slug]) === 'playable')) {
+      for (const mode of franchise.modes.filter(isVersusMode).filter((item) => modeStatus(franchise, item, catalog.data[franchise.slug]) === 'playable')) {
         const partida: Partida = { franchise: franchise.slug, mode: mode.slug, engine: mode.engine, series: [...franchise.series], timeLimitMs: 60_000 };
         expect(partidaErrors(partida, catalog), `${franchise.slug}/${mode.slug}`).toEqual([]);
       }
@@ -70,7 +70,7 @@ describe('isValidForSite', () => {
   it('rechaza filtros con los que el pool no llega al mínimo', () => {
     // Un modo oculto por no llegar al mínimo (SPEC 8) tampoco entra al versus.
     const hidden = catalog.franchises.flatMap((franchise) =>
-      franchise.modes.filter((mode) => modeStatus(franchise, mode, catalog.data[franchise.slug]) === 'hidden').map((mode) => ({ franchise, mode })),
+      franchise.modes.filter(isVersusMode).filter((mode) => modeStatus(franchise, mode, catalog.data[franchise.slug]) === 'hidden').map((mode) => ({ franchise, mode })),
     );
     for (const { franchise, mode } of hidden) {
       expect(partidaErrors({ franchise: franchise.slug, mode: mode.slug, engine: mode.engine, series: [...franchise.series] }, catalog)).not.toEqual([]);

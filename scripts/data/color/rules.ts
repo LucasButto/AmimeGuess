@@ -3,7 +3,7 @@
 
 import { PURE_BLACK, RULES, SKIN } from './config.ts';
 import { chroma, hue, rgbToHex, rgbToOklab, type Lab } from './oklab.ts';
-import { buildMask, coreMask, interiorSeed, median, regionAtSeed, seedPixel, zoneColor, type Analysis, type Region } from './segment.ts';
+import { buildMask, coreMask, interiorSeed, median, regionAtSeed, removePieces, seedPixel, zoneColor, type Analysis, type Region } from './segment.ts';
 
 export interface RuleOptions {
   /** Si es true, una zona con tono de piel no cuenta como parte de color ni se propone. */
@@ -62,6 +62,7 @@ export function evaluatePart(
   analysis: Analysis,
   seeds: readonly (readonly [number, number])[],
   options: RuleOptions,
+  exclude: readonly (readonly [number, number])[] = [],
 ): ValidPart | InvalidPart {
   const problems: string[] = [];
   const chosen: number[] = [];
@@ -81,7 +82,11 @@ export function evaluatePart(
   if (problems.length > 0) return { ok: false, problems };
   if (chosen.length === 0) return { ok: false, problems: ['no tiene semillas'] };
 
-  const core = coreMask(analysis, chosen);
+  // Los puntos de exclusión sacan piezas enteras del mismo color que no se preguntan.
+  const pieces = removePieces(coreMask(analysis, chosen), exclude, analysis.width, analysis.height);
+  for (const point of pieces.missed) problems.push(`el punto de exclusión [${point.join(', ')}] no cae en ninguna pieza de la parte`);
+  if (problems.length > 0) return { ok: false, problems };
+  const core = pieces.core;
   let pixels = 0;
   const chromas: number[] = [];
   for (let index = 0; index < core.length; index++) {
@@ -107,7 +112,7 @@ export function evaluatePart(
   return {
     ok: true,
     regions: chosen,
-    mask: buildMask(analysis, chosen),
+    mask: buildMask(analysis, chosen, undefined, core, pieces.removed),
     answer: rgbToHex(...color),
     area,
     chroma: partChroma,

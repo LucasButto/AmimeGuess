@@ -11,6 +11,7 @@ import { poolOf as timelinePool } from '@/modes/timeline/logic';
 import { entitiesOfMode, type FranchiseData } from './data';
 import type { FranchiseConfig, ModeConfig } from './types';
 import { categoriesOf as boardCategories, poolOf as boardPool, BOARD_SIZE } from '@/modes/category-board/logic';
+import { poolOf as colorPool, poolSizeOf as colorPoolSize, ROUNDS as COLOR_ROUNDS } from '@/modes/color-guess/logic';
 
 /**
  * Cuántas opciones tiene un modo con las series activas: lo que cada motor llama su pool
@@ -48,6 +49,9 @@ export function modePoolSize(mode: ModeConfig, data: FranchiseData, active: read
       return mode.connections === undefined ? null : connectionsPool(entities, data.contents, active, mode.connections).length;
     case 'quiz':
       return mode.quiz === undefined ? null : quizPool(entities, data.contents, active, mode.quiz).length;
+    case 'color-guess':
+      // Los personajes distintos con alguna parte: cada reto necesita 3.
+      return mode.colorGuess === undefined ? null : colorPoolSize(colorPool(data.colorParts ?? [], entities, active));
   }
 }
 
@@ -64,7 +68,7 @@ export function modePoolNoun(franchise: FranchiseConfig, mode: ModeConfig): Pool
   return mode.entitySet === undefined ? franchise.entityNoun : franchise.entitySetNouns?.[mode.entitySet];
 }
 
-/** El mínimo de pool de un modo (regla 6 de la SPEC): el de su motor. */
+/** El mínimo de pool de un modo (regla 6 de la SPEC): el de su motor. El modo Color pide los personajes de un reto (3). */
 export function minimumPoolOf(mode: ModeConfig): number {
-  return defaultMinPool(mode.engine);
+  return mode.engine === 'color-guess' ? COLOR_ROUNDS : defaultMinPool(mode.engine);
 }

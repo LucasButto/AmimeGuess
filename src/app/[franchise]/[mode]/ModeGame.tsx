@@ -37,6 +37,7 @@ import { TextClueGame } from "@/modes/text-clue/TextClueGame";
 import { TimelineGame } from "@/modes/timeline/TimelineGame";
 import { StatBuilderGame } from "@/modes/stat-builder/StatBuilderGame";
 import { CategoryBoardGame } from "@/modes/category-board/CategoryBoardGame";
+import { ColorGuessGame } from "@/modes/color-guess/ColorGuessGame";
 import { RouletteCandidates } from "@/modes/stat-builder/RoulettePreview";
 import styles from "./ModeGame.module.scss";
 
@@ -234,6 +235,7 @@ function ModeEngine({ franchise, mode, modes, playable }: ModeGameProps) {
     const entities = entitiesOfMode(data, mode.entitySet);
     if (mode.engine === 'category-board' && mode.categoryBoard) return <CategoryBoardGame franchise={franchise} mode={mode} modes={modes} config={mode.categoryBoard} entities={entities} />;
     if (mode.engine === 'stat-builder' && mode.statBuilder) return <StatBuilderGame franchise={franchise} mode={mode} modes={modes} config={mode.statBuilder} entities={entities} />;
+    if (mode.engine === 'color-guess' && mode.colorGuess) return <ColorGuessGame franchise={franchise} mode={mode} modes={modes} config={mode.colorGuess} entities={entities} parts={data.colorParts ?? []} />;
 
     if (imageReveal) {
       return (

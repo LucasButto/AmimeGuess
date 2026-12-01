@@ -29,6 +29,19 @@ export const VERSUS_ENGINES = [
 ] as const;
 export type VersusEngine = (typeof VERSUS_ENGINES)[number];
 
+/** Los motores del sitio que no entran a una sala: el modo Color queda afuera del versus por ahora (SPEC "Modo Color"). */
+export const NON_VERSUS_ENGINES = ['color-guess'] as const;
+
+/** ¿Se puede jugar este motor en una sala? */
+export function isVersusEngine(engine: string): engine is VersusEngine {
+  return (VERSUS_ENGINES as readonly string[]).includes(engine);
+}
+
+/** ¿Se puede jugar este modo en una sala? Deja afuera los de `NON_VERSUS_ENGINES`. */
+export function isVersusMode<T extends { readonly engine: string }>(mode: T): mode is T & { readonly engine: VersusEngine } {
+  return isVersusEngine(mode.engine);
+}
+
 /** Cómo cuentan las 3 combinaciones de Estadísticas en Menos intentos. */
 export const STATS_AGGREGATIONS = ['best', 'sum', 'average'] as const;
 export type StatsAggregation = (typeof STATS_AGGREGATIONS)[number];

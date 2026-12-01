@@ -8,7 +8,7 @@ import { modeStatus } from '@/app/[franchise]/[mode]/playable';
 import type { FinishReport, VersusProgress } from '@/components/game-shell/types';
 import { franchises } from '@/franchises';
 import { loadFranchiseData, type FranchiseData } from '@/franchises/data';
-import { DEFAULT_OPTIONS, type Partida } from '@/versus/config';
+import { DEFAULT_OPTIONS, isVersusEngine, isVersusMode, type Partida } from '@/versus/config';
 import { engineRulesFor } from '@/versus/session';
 import { VersusGameContext, type VersusGame } from './VersusGameContext';
 
@@ -46,6 +46,7 @@ async function play(franchiseSlug: string, modeSlug: string, game: Partial<Versu
   const modes = franchise.modes.map((candidate) => ({ slug: candidate.slug, name: candidate.name, available: true }));
   const reports: FinishReport[] = [];
   const progress: VersusProgress[] = [];
+  if (!isVersusEngine(mode.engine)) throw new Error(`${modeSlug} no entra al versus`);
   const partida: Partida = { franchise: franchiseSlug, mode: modeSlug, engine: mode.engine, series: [...franchise.series], timeLimitMs: 60_000 };
   const value: VersusGame = { seed: 'motores', index: 1, total: 1, modality: 'timeAttack', partida, options: DEFAULT_OPTIONS, startedAt: Date.now(), endsAt: Date.now() + 60_000, onFinish: (report) => reports.push(report), onProgress: (item) => progress.push(item), ...game };
   container = document.createElement('div');
@@ -64,7 +65,7 @@ async function play(franchiseSlug: string, modeSlug: string, game: Partial<Versu
 
 const playable = () =>
   franchises.flatMap((franchise) =>
-    franchise.modes.filter((mode) => modeStatus(franchise, mode, data[franchise.slug]) === 'playable').map((mode) => ({ franchise: franchise.slug, mode: mode.slug, engine: mode.engine })),
+    franchise.modes.filter(isVersusMode).filter((mode) => modeStatus(franchise, mode, data[franchise.slug]) === 'playable').map((mode) => ({ franchise: franchise.slug, mode: mode.slug, engine: mode.engine })),
   );
 
 describe('los diez motores dentro de una sala', () => {

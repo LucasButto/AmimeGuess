@@ -5,15 +5,15 @@
     "part": "el cuerpo",
     "answer": "#f3d77b",
     "mask": "/img/pokemon/color/pikachu-cuerpo.png",
-    "area": 0.8695
+    "area": 0.8564
   },
   {
     "id": "bulbasaur-cuerpo",
     "entity": "bulbasaur",
     "part": "el cuerpo",
-    "answer": "#8cc6aa",
+    "answer": "#8fc8ad",
     "mask": "/img/pokemon/color/bulbasaur-cuerpo.png",
-    "area": 0.853
+    "area": 0.6062
   },
   {
     "id": "squirtle-cuerpo",
@@ -27,9 +27,9 @@
     "id": "charizard-cuerpo",
     "entity": "charizard",
     "part": "el cuerpo",
-    "answer": "#ea9e5e",
+    "answer": "#ea9f5e",
     "mask": "/img/pokemon/color/charizard-cuerpo.png",
-    "area": 0.4551
+    "area": 0.4559
   },
   {
     "id": "gengar-cuerpo",
@@ -53,7 +53,7 @@
     "part": "el cuerpo",
     "answer": "#f6cf56",
     "mask": "/img/pokemon/color/ampharos-cuerpo.png",
-    "area": 0.542
+    "area": 0.5484
   },
   {
     "id": "scizor-cuerpo",
@@ -67,17 +67,17 @@
     "id": "mudkip-cuerpo",
     "entity": "mudkip",
     "part": "el cuerpo",
-    "answer": "#5db5df",
+    "answer": "#5eb6df",
     "mask": "/img/pokemon/color/mudkip-cuerpo.png",
-    "area": 0.5157
+    "area": 0.5247
   },
   {
     "id": "treecko-cuerpo",
     "entity": "treecko",
     "part": "el cuerpo",
-    "answer": "#cae085",
+    "answer": "#cae185",
     "mask": "/img/pokemon/color/treecko-cuerpo.png",
-    "area": 0.7862
+    "area": 0.5087
   },
   {
     "id": "blaziken-cuerpo",
@@ -107,9 +107,9 @@
     "id": "lucario-cuerpo",
     "entity": "lucario",
     "part": "el cuerpo",
-    "answer": "#76a7ba",
+    "answer": "#75a7b9",
     "mask": "/img/pokemon/color/lucario-cuerpo.png",
-    "area": 0.3431
+    "area": 0.3831
   },
   {
     "id": "garchomp-cuerpo",
@@ -117,39 +117,47 @@
     "part": "el cuerpo",
     "answer": "#616b91",
     "mask": "/img/pokemon/color/garchomp-cuerpo.png",
-    "area": 0.6787
+    "area": 0.6872
   },
   {
-    "id": "snivy-cuerpo",
+    "id": "snivy-panza",
     "entity": "snivy",
-    "part": "el cuerpo",
-    "answer": "#62b463",
-    "mask": "/img/pokemon/color/snivy-cuerpo.png",
-    "area": 0.3261
+    "part": "la cara y la panza",
+    "answer": "#edefb7",
+    "mask": "/img/pokemon/color/snivy-panza.png",
+    "area": 0.3138
+  },
+  {
+    "id": "snivy-collar",
+    "entity": "snivy",
+    "part": "el collar",
+    "answer": "#f9da57",
+    "mask": "/img/pokemon/color/snivy-collar.png",
+    "area": 0.0871
   },
   {
     "id": "tepig-cuerpo",
     "entity": "tepig",
     "part": "el cuerpo",
-    "answer": "#ea905f",
+    "answer": "#eb915f",
     "mask": "/img/pokemon/color/tepig-cuerpo.png",
-    "area": 0.5114
+    "area": 0.3985
   },
   {
     "id": "chandelure-llamas",
     "entity": "chandelure",
     "part": "las llamas",
-    "answer": "#7e82bf",
+    "answer": "#797bb9",
     "mask": "/img/pokemon/color/chandelure-llamas.png",
-    "area": 0.2593
+    "area": 0.2033
   },
   {
     "id": "greninja-cuerpo",
     "entity": "greninja",
     "part": "el cuerpo",
-    "answer": "#39499a",
+    "answer": "#364797",
     "mask": "/img/pokemon/color/greninja-cuerpo.png",
-    "area": 0.4885
+    "area": 0.3879
   },
   {
     "id": "froakie-cuerpo",
@@ -157,15 +165,15 @@
     "part": "el cuerpo",
     "answer": "#5dc2e8",
     "mask": "/img/pokemon/color/froakie-cuerpo.png",
-    "area": 0.465
+    "area": 0.4664
   },
   {
     "id": "talonflame-cuerpo",
     "entity": "talonflame",
     "part": "el cuerpo",
-    "answer": "#ec7a4c",
+    "answer": "#ec784b",
     "mask": "/img/pokemon/color/talonflame-cuerpo.png",
-    "area": 0.3686
+    "area": 0.3782
   },
   {
     "id": "rowlet-mono",
@@ -174,6 +182,14 @@
     "answer": "#24ab89",
     "mask": "/img/pokemon/color/rowlet-mono.png",
     "area": 0.0901
+  },
+  {
+    "id": "rowlet-plumaje",
+    "entity": "rowlet",
+    "part": "el plumaje",
+    "answer": "#efc8aa",
+    "mask": "/img/pokemon/color/rowlet-plumaje.png",
+    "area": 0.323
   },
   {
     "id": "mimikyu-disfraz",
@@ -187,9 +203,9 @@
     "id": "popplio-cuerpo",
     "entity": "popplio",
     "part": "el cuerpo",
-    "answer": "#4c6da8",
+    "answer": "#4c6faa",
     "mask": "/img/pokemon/color/popplio-cuerpo.png",
-    "area": 0.7089
+    "area": 0.7124
   },
   {
     "id": "grookey-cuerpo",
@@ -205,7 +221,15 @@
     "part": "el cuerpo",
     "answer": "#84c0db",
     "mask": "/img/pokemon/color/sobble-cuerpo.png",
-    "area": 0.3987
+    "area": 0.4058
+  },
+  {
+    "id": "sobble-aleta",
+    "entity": "sobble",
+    "part": "la aleta de la cabeza",
+    "answer": "#edda5b",
+    "mask": "/img/pokemon/color/sobble-aleta.png",
+    "area": 0.1711
   },
   {
     "id": "corviknight-cuerpo",
@@ -213,7 +237,7 @@
     "part": "el cuerpo",
     "answer": "#46456e",
     "mask": "/img/pokemon/color/corviknight-cuerpo.png",
-    "area": 0.8016
+    "area": 0.8058
   },
   {
     "id": "sprigatito-cuerpo",
@@ -232,11 +256,27 @@
     "area": 0.4645
   },
   {
+    "id": "fuecoco-llama",
+    "entity": "fuecoco",
+    "part": "la llama y la mancha del pecho",
+    "answer": "#ecd15d",
+    "mask": "/img/pokemon/color/fuecoco-llama.png",
+    "area": 0.0887
+  },
+  {
     "id": "tinkaton-martillo",
     "entity": "tinkaton",
-    "part": "el martillo",
-    "answer": "#937b99",
+    "part": "el metal del martillo",
+    "answer": "#ae9fc2",
     "mask": "/img/pokemon/color/tinkaton-martillo.png",
-    "area": 0.6289
+    "area": 0.4239
+  },
+  {
+    "id": "tinkaton-cuerpo",
+    "entity": "tinkaton",
+    "part": "el cuerpo",
+    "answer": "#df5b89",
+    "mask": "/img/pokemon/color/tinkaton-cuerpo.png",
+    "area": 0.0511
   }
 ]

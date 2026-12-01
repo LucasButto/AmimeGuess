@@ -17,6 +17,8 @@ export const colorSourceSchema = z
     part: z.string().min(1),
     /** Puntos `[x, y]` de 0 a 1 dentro de la zona; cada uno elige un grupo de color. */
     seeds: z.array(z.tuple([unit, unit])).min(1),
+    /** Puntos `[x, y]` de 0 a 1 sobre piezas del mismo color que se sacan de la máscara (no se preguntan). */
+    exclude: z.array(z.tuple([unit, unit])).min(1).optional(),
     /** Umbral de fusión de tonos, en grados (por defecto 14). */
     hue: z.number().positive().max(180).optional(),
     /** Colores iniciales del k-means (por defecto 12). */

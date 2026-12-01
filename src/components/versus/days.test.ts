@@ -6,6 +6,7 @@ import { franchises } from '@/franchises';
 import { entitiesOfMode, loadFranchiseData, type FranchiseData } from '@/franchises/data';
 import type { FranchiseConfig, ModeConfig } from '@/franchises/types';
 import { es } from '@/i18n/es';
+import { isVersusMode } from '@/versus/config';
 import * as board from '@/modes/category-board/logic';
 import * as connections from '@/modes/connections/logic';
 import * as higherLower from '@/modes/higher-lower/logic';
@@ -74,7 +75,8 @@ describe('días de versus en los motores', () => {
   it('cada modo jugable arma su reto con días de versus, siempre igual', () => {
     let checked = 0;
     for (const franchise of franchises) {
-      for (const mode of franchise.modes.filter((item) => modeStatus(franchise, item, data[franchise.slug]) === 'playable')) {
+      // Los modos que entran al versus (el Color queda afuera, SPEC "Modo Color").
+      for (const mode of franchise.modes.filter(isVersusMode).filter((item) => modeStatus(franchise, item, data[franchise.slug]) === 'playable')) {
         for (const index of [1, 2, 3, 11]) {
           const day = versusDay('sala-de-prueba', index);
           expect(isVersusDay(day)).toBe(true);

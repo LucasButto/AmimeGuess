@@ -219,7 +219,7 @@ export async function run(root: string, args: readonly string[], log: (line: str
       continue;
     }
     const analysis = await images.get(file, entry.k, entry.hue);
-    const result = evaluatePart(analysis, entry.seeds, { excludeSkin: config.excludeSkin });
+    const result = evaluatePart(analysis, entry.seeds, { excludeSkin: config.excludeSkin }, entry.exclude);
     const problems = result.ok ? [] : [...result.problems];
     let maskBytes: Buffer | null = null;
     if (result.ok) {

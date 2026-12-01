@@ -1,5 +1,6 @@
 import { isContentPublishable, publishableContents } from '../engine/filters';
 import type { Content, Entity } from '../engine/types';
+import type { ColorPart } from '../modes/color-guess/types';
 
 export interface FranchiseData {
   /** Las entidades principales de la franquicia: lo que se adivina en el modo principal. */
@@ -11,6 +12,11 @@ export interface FranchiseData {
    * transformaciones de Dragon Ball). Un modo las elige con `ModeConfig.entitySet`.
    */
   entitySets?: Readonly<Record<string, Entity[]>>;
+  /**
+   * Las partes del modo Color (data/<franquicia>/color.json, SPEC "Modo Color"). Cada una nombra su entidad: sale solo
+   * si esa entidad está entre las elegibles, así respeta las series y los interruptores sin campos propios.
+   */
+  colorParts?: readonly ColorPart[];
 }
 
 // Los datos de cada franquicia se cargan con import dinámico, solo en sus
@@ -19,12 +25,18 @@ export interface FranchiseData {
 // Los JSON los genera y valida scripts/data/<franquicia> con los esquemas de Entity y Content.
 const loaders: Record<string, () => Promise<FranchiseData>> = {
   pokemon: async () => {
-    const [entities, contents, forms] = await Promise.all([
+    const [entities, contents, forms, colorParts] = await Promise.all([
       import('../../data/pokemon/entities.json'),
       import('../../data/pokemon/content.json'),
       import('../../data/pokemon/stat-forms.json'),
+      import('../../data/pokemon/color.json'),
     ]);
-    return { entities: entities.default as Entity[], contents: publishableContents(contents.default as Content[]), entitySets: { 'stat-builder': [...entities.default as Entity[], ...forms.default as Entity[]] } };
+    return {
+      entities: entities.default as Entity[],
+      contents: publishableContents(contents.default as Content[]),
+      entitySets: { 'stat-builder': [...entities.default as Entity[], ...forms.default as Entity[]] },
+      colorParts: colorParts.default as ColorPart[],
+    };
   },
   'dragon-ball': async () => {
     const [entities, contents, { dragonBallContents }] = await Promise.all([
@@ -102,5 +114,7 @@ export function withoutFlagged(data: FranchiseData, flags: DataFlags): Franchise
     contents: data.contents.filter((content) => keep(content.payload)),
     entitySets:
       data.entitySets && Object.fromEntries(Object.entries(data.entitySets).map(([name, list]) => [name, list.filter((entity) => keep(entity.attrs))])),
+    // Las partes de color siguen a su entidad: el pool solo toma las de entidades que quedaron.
+    colorParts: data.colorParts,
   };
 }

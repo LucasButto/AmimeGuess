@@ -4,6 +4,7 @@ import {
   DEFAULT_OPTIONS,
   MODALITIES,
   MODALITY_ORDER,
+  NON_VERSUS_ENGINES,
   VERSUS_ENGINES,
   defaultTimeLimit,
   expandRepeat,
@@ -15,8 +16,10 @@ import {
   type VersusEngine,
 } from './config';
 
-// Los motores del versus son los mismos que los del sitio (si se agrega uno, este test deja de compilar).
-const sameEngines: [EngineId] extends [VersusEngine] ? ([VersusEngine] extends [EngineId] ? true : false) : false = true;
+// Los motores del versus son los mismos que los del sitio, salvo los que quedan afuera a propósito (si se agrega uno, este
+// test deja de compilar hasta que se lo suma al versus o a `NON_VERSUS_ENGINES`).
+type SiteVersusEngine = Exclude<EngineId, (typeof NON_VERSUS_ENGINES)[number]>;
+const sameEngines: [SiteVersusEngine] extends [VersusEngine] ? ([VersusEngine] extends [SiteVersusEngine] ? true : false) : false = true;
 
 const clasico: Partida = { franchise: 'pokemon', mode: 'clasico', engine: 'classic', series: ['g1'], timeLimitMs: 90_000 };
 const untimed: Partida = { franchise: 'pokemon', mode: 'clasico', engine: 'classic', series: ['g1'] };

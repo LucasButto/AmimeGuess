@@ -1,0 +1,183 @@
+@use 'tokens' as t;
+@use 'breakpoints' as bp;
+@use 'mixins' as m;
+
+// El motor del modo Color solo trae lo mínimo para funcionar sin piel; el aspecto de cada franquicia va en su
+// theme/ y se apoya en `data-game-mode='color'` y en los `data-part` (visor, controls, result, track, handle).
+
+.root { display: grid; gap: t.$space-4; min-inline-size: 0; }
+
+// --- Dificultad (arriba del juego; en el teléfono, en la hoja de filtros) ---
+.settings { display: grid; gap: t.$space-3; }
+.settingsHeader { display: flex; align-items: center; gap: t.$space-3; }
+.settingsTitle { font-size: t.$font-size-base; font-weight: t.$font-weight-bold; }
+.levels { display: flex; flex-wrap: wrap; gap: t.$space-2; }
+.levelDetail { display: block; font-size: t.$font-size-sm; font-weight: t.$font-weight-regular; }
+
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: t.$space-2 t.$space-3; font-size: t.$font-size-sm; }
+.levelBadge { color: t.token('ink-muted'); margin-inline-end: auto; }
+// En el teléfono la ronda va en la línea de estado y la dificultad, en "Configurar partida".
+.levelBadge {
+  @include m.app-shell { display: none; }
+  @include m.app-shell-desktop { display: inline; }
+}
+
+.layout { display: grid; gap: t.$space-4; min-inline-size: 0; align-items: start; }
+
+// --- La imagen ---
+.visor { @include m.engine-panel; display: grid; gap: t.$space-3; justify-items: center; min-inline-size: 0; }
+.question { font-size: t.$font-size-lg; line-height: t.$line-height-tight; text-align: center; overflow-wrap: anywhere; }
+.frame { inline-size: min(100%, 26rem); }
+.canvas { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+.canvas[data-loading] { opacity: 0; }
+@include bp.motion-ok { .canvas { transition: opacity 160ms ease-out; } }
+
+// En el teléfono con el diseño de app la imagen ocupa lo que queda entre las dos barras, sin tener que bajar.
+.frame {
+  @include m.app-shell {
+    inline-size: min(100%, max(9rem, calc(100dvh - var(--app-bar-h) - var(--app-dock-h) - 8rem)));
+    @include bp.landscape { inline-size: min(100%, max(9rem, calc(100dvh - var(--app-bar-h) - var(--app-dock-h) - 5rem))); }
+  }
+  @include m.app-shell-desktop { inline-size: min(100%, 26rem); }
+}
+
+.side { display: grid; gap: t.$space-4; min-inline-size: 0; align-content: start; }
+
+// --- Los controles ---
+.controls { display: grid; gap: t.$space-3; min-inline-size: 0; }
+.control { display: grid; gap: t.$space-1; min-inline-size: 0; }
+.controlLabel { display: flex; justify-content: space-between; gap: t.$space-2; font-size: t.$font-size-sm; font-weight: t.$font-weight-bold; }
+.controlValue { font-variant-numeric: tabular-nums; font-weight: t.$font-weight-regular; }
+
+// El degradado va de centro a centro de la manija: el color bajo la manija es el que se elige.
+.track {
+  --thumb: 2.75rem;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-inline-size: 0;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: calc(var(--thumb) / 2);
+    inset-block: calc(50% - 0.625rem);
+    background: var(--track);
+    border: 1px solid t.token('ink');
+    border-radius: t.$radius-sm;
+  }
+}
+
+// La franja de la ayuda, sobre el control de tono.
+.band {
+  position: absolute;
+  inset-block: calc(50% - 1rem);
+  inset-inline-start: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--band-start));
+  inline-size: calc((100% - var(--thumb)) * var(--band-size));
+  border: 0.1875rem solid t.token('ink');
+  border-radius: t.$radius-sm;
+  pointer-events: none;
+}
+
+.range {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: var(--thumb);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  &:disabled { cursor: default; }
+  &::-webkit-slider-runnable-track { block-size: var(--thumb); background: transparent; }
+  &::-moz-range-track { block-size: var(--thumb); background: transparent; }
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0.1875rem solid t.token('ink');
+    border-radius: t.$radius-full;
+    background: t.token('surface-panel');
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 0.1875rem solid t.token('ink');
+    border-radius: t.$radius-full;
+    background: t.token('surface-panel');
+  }
+  &:focus-visible { outline: none; }
+  &:focus-visible::-webkit-slider-thumb { outline: 0.1875rem solid t.token('focus-color'); outline-offset: 0.125rem; }
+  &:focus-visible::-moz-range-thumb { outline: 0.1875rem solid t.token('focus-color'); outline-offset: 0.125rem; }
+}
+
+// En la barra de abajo del teléfono: cada control en una fila, con el nombre y el valor a la izquierda.
+.dockControls {
+  min-inline-size: 0;
+  .controls { gap: 0; }
+  .control { grid-template-columns: 5.75rem minmax(0, 1fr); align-items: center; gap: t.$space-2; }
+  .controlLabel { flex-direction: column; justify-content: center; gap: 0; line-height: t.$line-height-tight; }
+  // En horizontal, los tres en fila con el nombre arriba.
+  @include bp.landscape {
+    .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: t.$space-3; }
+    .control { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .controlLabel { flex-direction: row; justify-content: space-between; }
+  }
+}
+
+.hintArea { display: grid; gap: t.$space-2; }
+.hintAsk { display: grid; gap: t.$space-2; font-size: t.$font-size-sm; }
+.hintButtons { display: flex; flex-wrap: wrap; gap: t.$space-2; }
+.hintNote { font-size: t.$font-size-sm; }
+.confirm { inline-size: 100%; }
+
+// --- Resultado de la ronda ---
+.result {
+  @include m.engine-panel;
+  display: grid;
+  gap: t.$space-3;
+  min-inline-size: 0;
+  // Al bajar solo hasta el resultado, que no quede detrás de las barras fijas del teléfono.
+  @include m.app-shell { scroll-margin-block: calc(var(--app-bar-h) + #{t.$space-2}) calc(var(--app-dock-h) + #{t.$space-2}); }
+  @include m.app-shell-desktop { scroll-margin-block: 0; }
+}
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: t.$space-3; }
+.swatch { display: grid; gap: t.$space-1; margin: 0; text-align: center; font-size: t.$font-size-sm; }
+.swatchColor { display: block; block-size: 3rem; border: 1px solid t.token('ink'); border-radius: t.$radius-sm; }
+// El medidor del puntaje: una barra que se llena según `--score` (0 a 1). Sin piel, lo mínimo; el color sigue la marca de la ronda.
+.meter { display: flex; align-items: center; gap: t.$space-2; font-size: t.$font-size-sm; font-weight: t.$font-weight-bold; }
+.meterTrack { position: relative; flex: 1; block-size: 0.75rem; overflow: hidden; border: 1px solid t.token('ink'); }
+.meterFill {
+  position: absolute;
+  inset: 0;
+  background: t.color('match');
+  transform: scaleX(var(--score, 0));
+  transform-origin: left;
+  @include bp.motion-ok { animation: meter-fill 600ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+.meter[data-mark='partial'] .meterFill { background: t.color('partial'); }
+.meter[data-mark='incorrect'] .meterFill { background: t.color('miss'); }
+@keyframes meter-fill { from { transform: scaleX(0); } }
+
+.scoreLine { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: t.$space-2; }
+.scoreLabel { font-size: t.$font-size-sm; }
+.score { font-size: t.$font-size-xl; font-variant-numeric: tabular-nums; line-height: t.$line-height-tight; }
+
+// --- Resultado final ---
+.final { @include m.engine-panel; display: grid; gap: t.$space-3; min-inline-size: 0; }
+.finalLevel { font-size: t.$font-size-sm; color: t.token('ink-muted'); }
+.finalScore { font-size: t.$font-size-2xl; font-weight: t.$font-weight-bold; font-variant-numeric: tabular-nums; line-height: t.$line-height-tight; }
+.roundsTitle { font-size: t.$font-size-base; font-weight: t.$font-weight-bold; }
+.roundsList { display: grid; gap: t.$space-2; margin: 0; padding: 0; list-style: none; }
+.roundRow { display: flex; align-items: center; gap: t.$space-2; min-inline-size: 0; overflow-wrap: anywhere; }
+.miniSwatches { display: flex; flex: none; }
+.miniSwatch { display: block; inline-size: 1.5rem; block-size: 1.5rem; border: 1px solid t.token('ink'); }
+
+// Desde lg (y en escritorio sin diseño de app): la imagen y los controles en dos columnas.
+@include bp.min-width('lg') {
+  .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .track { --thumb: 2.5rem; }
+}

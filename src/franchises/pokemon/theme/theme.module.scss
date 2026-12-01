@@ -258,6 +258,64 @@
   }
 }
 
+// Modo Color (sesión 36, propuesta A elegida por el usuario): cada control es una barra con el marco pixelado doble de los
+// paneles, la manija es la Poké Ball de la hoja de bolas (la misma imagen de las tarjetas de modo) y el puntaje de cada
+// ronda es una barra de PS que se llena: verde, amarilla o roja como en los juegos.
+.root [data-game-mode='color'] {
+  [data-part='track']::before {
+    inset-block: calc(50% - 0.5rem);
+    border: 0;
+    border-radius: 0;
+    box-shadow:
+      0 0 0 0.1875rem var(--palette-frame),
+      0 0 0 0.375rem var(--palette-cream),
+      0 0 0 0.5625rem var(--palette-frame);
+  }
+
+  // La franja de la ayuda: un recuadro rojo de Poké Ball sobre la barra del tono.
+  [data-part='track'] > span {
+    inset-block: calc(50% - 0.875rem);
+    border: 0.1875rem solid var(--palette-red);
+    border-radius: 0;
+  }
+
+  [data-part='handle']::-webkit-slider-thumb {
+    border: 0;
+    border-radius: 0;
+    background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+  }
+  [data-part='handle']::-moz-range-thumb {
+    border: 0;
+    border-radius: 0;
+    background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+  }
+
+  [data-part='controls'] label > span:first-child { text-transform: uppercase; }
+
+  // La barra de PS: el rótulo amarillo sobre la cápsula oscura y la barra con borde blanco, como en el combate.
+  [data-part='score-meter'] {
+    gap: 0;
+    padding: 0.25rem 0.375rem 0.25rem 0.25rem;
+    background: var(--palette-frame);
+  }
+  [data-part='score-meter-label'] {
+    padding-inline: 0.375rem 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    color: var(--palette-yellow);
+  }
+  [data-part='score-meter-track'] {
+    block-size: 0.625rem;
+    border: 0;
+    background: var(--palette-ink);
+    box-shadow: 0 0 0 0.125rem var(--palette-white);
+  }
+  [data-part='score-meter-fill'] { background: var(--palette-grass-1); }
+  [data-part='score-meter'][data-mark='partial'] [data-part='score-meter-fill'] { background: var(--palette-yellow); }
+  [data-part='score-meter'][data-mark='incorrect'] [data-part='score-meter-fill'] { background: var(--palette-red-bright); }
+}
+
 @supports (inline-size: round(up, 1em, 1px)) {
   .root {
     --title-step: round(up, 0.0625em, 1px);

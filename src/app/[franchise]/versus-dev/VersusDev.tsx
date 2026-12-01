@@ -9,14 +9,15 @@ import { Button } from '@/components/ui/Button';
 import { VersusGameContext, type VersusGame } from '@/components/versus/VersusGameContext';
 import type { FranchiseConfig, ModeConfig } from '@/franchises/types';
 import { es } from '@/i18n/es';
-import { DEFAULT_OPTIONS, MODALITIES, defaultTimeLimit, type Modality, type Partida } from '@/versus/config';
+import { DEFAULT_OPTIONS, MODALITIES, defaultTimeLimit, type Modality, type Partida, type VersusEngine } from '@/versus/config';
 import { ModeGame } from '../[mode]/ModeGame';
 import pageStyles from '../[mode]/page.module.scss';
 import styles from './VersusDev.module.scss';
 
 interface Props {
   franchise: FranchiseConfig;
-  playable: readonly ModeConfig[];
+  /** Los modos jugables que entran al versus. */
+  playable: readonly (ModeConfig & { readonly engine: VersusEngine })[];
   modes: readonly ModeLink[];
   appShell: boolean;
   /** Los parámetros de la URL (`?mode=clasico&modality=race&limit=90&seed=x&index=2`), para capturas repetibles. */
@@ -27,7 +28,7 @@ interface Props {
 type LogEntry = { readonly kind: 'progress'; readonly value: VersusProgress } | { readonly kind: 'finish'; readonly value: FinishReport } | { readonly kind: 'loaded' };
 
 /** La configuración inicial, de los parámetros de la URL. */
-function fromQuery(playable: readonly ModeConfig[], query: Props['query']) {
+function fromQuery(playable: Props['playable'], query: Props['query']) {
   const mode = playable.find((candidate) => candidate.slug === query.mode)?.slug ?? playable[0]?.slug ?? '';
   const modality = (MODALITIES as readonly string[]).includes(query.modality ?? '') ? (query.modality as Modality) : 'timeAttack';
   const limit = Number(query.limit);

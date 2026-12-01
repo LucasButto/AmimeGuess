@@ -9,6 +9,8 @@
         0.7
       ]
     ],
+    "hue": 6,
+    "k": 20,
     "verified": false
   },
   {
@@ -21,6 +23,7 @@
         0.349
       ]
     ],
+    "hue": 8,
     "verified": false
   },
   {
@@ -45,6 +48,7 @@
         0.692
       ]
     ],
+    "k": 28,
     "verified": false
   },
   {
@@ -103,6 +107,24 @@
       [
         0.47,
         0.485
+      ],
+      [
+        0.306,
+        0.13
+      ]
+    ],
+    "exclude": [
+      [
+        0.38,
+        0.79
+      ],
+      [
+        0.714,
+        0.745
+      ],
+      [
+        0.698,
+        0.815
       ]
     ],
     "verified": false
@@ -113,10 +135,16 @@
     "part": "el cuerpo",
     "seeds": [
       [
-        0.677,
-        0.776
+        0.341,
+        0.315
+      ],
+      [
+        0.497,
+        0.327
       ]
     ],
+    "hue": 6,
+    "k": 20,
     "verified": false
   },
   {
@@ -165,6 +193,7 @@
         0.632
       ]
     ],
+    "k": 20,
     "verified": false
   },
   {
@@ -180,13 +209,25 @@
     "verified": false
   },
   {
-    "id": "snivy-cuerpo",
+    "id": "snivy-panza",
     "entity": "snivy",
-    "part": "el cuerpo",
+    "part": "la cara y la panza",
     "seeds": [
       [
-        0.534,
-        0.704
+        0.28,
+        0.226
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "snivy-collar",
+    "entity": "snivy",
+    "part": "el collar",
+    "seeds": [
+      [
+        0.491,
+        0.13
       ]
     ],
     "verified": false
@@ -201,6 +242,8 @@
         0.683
       ]
     ],
+    "hue": 6,
+    "k": 20,
     "verified": false
   },
   {
@@ -213,6 +256,24 @@
         0.327
       ]
     ],
+    "exclude": [
+      [
+        0.546,
+        0.587
+      ],
+      [
+        0.462,
+        0.591
+      ],
+      [
+        0.448,
+        0.665
+      ],
+      [
+        0.407,
+        0.667
+      ]
+    ],
     "verified": false
   },
   {
@@ -221,10 +282,12 @@
     "part": "el cuerpo",
     "seeds": [
       [
-        0.573,
-        0.56
+        0.509,
+        0.413
       ]
     ],
+    "hue": 8,
+    "k": 16,
     "verified": false
   },
   {
@@ -259,6 +322,32 @@
       [
         0.343,
         0.612
+      ]
+    ],
+    "verified": false
+  },
+  {
+    "id": "rowlet-plumaje",
+    "entity": "rowlet",
+    "part": "el plumaje",
+    "seeds": [
+      [
+        0.729,
+        0.517
+      ]
+    ],
+    "exclude": [
+      [
+        0.386,
+        0.829
+      ],
+      [
+        0.655,
+        0.821
+      ],
+      [
+        0.466,
+        0.433
       ]
     ],
     "verified": false
@@ -312,6 +401,18 @@
     "verified": false
   },
   {
+    "id": "sobble-aleta",
+    "entity": "sobble",
+    "part": "la aleta de la cabeza",
+    "seeds": [
+      [
+        0.556,
+        0.175
+      ]
+    ],
+    "verified": false
+  },
+  {
     "id": "corviknight-cuerpo",
     "entity": "corviknight",
     "part": "el cuerpo",
@@ -348,19 +449,41 @@
     "verified": false
   },
   {
+    "id": "fuecoco-llama",
+    "entity": "fuecoco",
+    "part": "la llama y la mancha del pecho",
+    "seeds": [
+      [
+        0.397,
+        0.11
+      ]
+    ],
+    "verified": false
+  },
+  {
     "id": "tinkaton-martillo",
     "entity": "tinkaton",
-    "part": "el martillo",
+    "part": "el metal del martillo",
     "seeds": [
       [
         0.704,
         0.415
-      ],
-      [
-        0.485,
-        0.452
       ]
     ],
+    "verified": false
+  },
+  {
+    "id": "tinkaton-cuerpo",
+    "entity": "tinkaton",
+    "part": "el cuerpo",
+    "seeds": [
+      [
+        0.222,
+        0.796
+      ]
+    ],
+    "hue": 6,
+    "k": 20,
     "verified": false
   }
 ]

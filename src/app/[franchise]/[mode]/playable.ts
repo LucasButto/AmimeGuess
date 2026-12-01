@@ -18,7 +18,8 @@ export function isPlayable(franchise: FranchiseConfig, mode: ModeConfig): boolea
     (mode.engine === 'connections' && mode.connections !== undefined) ||
     (mode.engine === 'quiz' && mode.quiz !== undefined) ||
     (mode.engine === 'stat-builder' && mode.statBuilder !== undefined) ||
-    (mode.engine === 'category-board' && mode.categoryBoard !== undefined);
+    (mode.engine === 'category-board' && mode.categoryBoard !== undefined) ||
+    (mode.engine === 'color-guess' && mode.colorGuess !== undefined);
   return configured && hasFranchiseData(franchise.slug);
 }
 

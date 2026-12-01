@@ -67,13 +67,15 @@ export interface ShareInput {
   attempts: number;
   /** Solo en modos de puntaje: los aciertos seguidos. Reemplaza a la línea de intentos. */
   score?: number;
+  /** La línea del resultado que aporta el modo (`FinishReport.shareLine`); manda sobre las demás. */
+  outcome?: string;
   /** Una línea de emojis por intento, sin nombres ni datos de la respuesta. */
   grid: readonly string[];
   url: string;
 }
 
-export function buildShareText({ franchiseName, modeName, filters, won, attempts, score, grid, url }: ShareInput): string {
-  const outcome = score !== undefined ? es.share.score(score) : won ? es.share.won(attempts) : es.share.lost;
+export function buildShareText({ franchiseName, modeName, filters, won, attempts, score, outcome: modeOutcome, grid, url }: ShareInput): string {
+  const outcome = modeOutcome ?? (score !== undefined ? es.share.score(score) : won ? es.share.won(attempts) : es.share.lost);
   const lines = [es.share.header(franchiseName, modeName), es.share.filters(filters), outcome];
   const shownGrid = limitGrid(grid);
   if (shownGrid.length > 0) lines.push('', ...shownGrid);

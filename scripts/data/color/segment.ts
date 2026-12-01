@@ -440,33 +440,90 @@ export function regionAtSeed(analysis: Analysis, seed: readonly [number, number]
 }
 
 /**
- * Máscara de una parte: la unión de las zonas elegidas más `margin` píxeles sobre el borde suavizado (los píxeles
- * del contorno y del borde con alfa parcial), sin entrar en otra zona.
+ * Máscara de una parte: la unión de las zonas elegidas (con sus piezas chicas, ver `coreMask`) más `margin` píxeles
+ * sobre el borde suavizado (los píxeles del contorno y del borde con alfa parcial), sin entrar en otra zona.
  */
-export function buildMask(analysis: Analysis, chosen: readonly number[], margin: number = SEGMENT.margin): Uint8Array {
-  const { width, height, regionMap, alpha, regions } = analysis;
+export function buildMask(
+  analysis: Analysis,
+  chosen: readonly number[],
+  margin: number = SEGMENT.margin,
+  core: Uint8Array = coreMask(analysis, chosen),
+  blocked?: Uint8Array,
+): Uint8Array {
+  const { width, height, regionMap, alpha } = analysis;
   const selected = new Set(chosen);
+  const grown = dilate(core, width, height, margin);
+  const result = new Uint8Array(core.length);
+  for (let index = 0; index < core.length; index++) {
+    if (core[index]) result[index] = 1;
+    else if (grown[index] && !blocked?.[index] && alpha[index] > 0 && (regionMap[index] === -1 || selected.has(regionMap[index]))) result[index] = 1;
+  }
+  return result;
+}
+
+/**
+ * Saca de `core` las piezas (4 vecinos) donde caen los puntos `[x, y]` normalizados: la pieza del píxel o, si el punto
+ * cayó sobre un contorno, la más cercana a menos de `SEED_REACH` píxeles. Sirve para dejar afuera una parte del mismo
+ * color que no se pregunta (la llama de adentro del globo de Chandelure, las patas de Rowlet). Devuelve lo que queda,
+ * lo que se sacó y los puntos que no cayeron en ninguna pieza.
+ */
+export function removePieces(
+  core: Uint8Array,
+  points: readonly (readonly [number, number])[],
+  width: number,
+  height: number,
+): { core: Uint8Array; removed: Uint8Array; missed: (readonly [number, number])[] } {
+  const { labels } = components(core, width, height);
+  const drop = new Set<number>();
+  const missed: (readonly [number, number])[] = [];
+  for (const point of points) {
+    const { x, y } = seedPixel(point, width, height);
+    let label = labels[y * width + x];
+    let bestDistance = Infinity;
+    for (let dy = -SEED_REACH; dy <= SEED_REACH && label === 0; dy++) {
+      for (let dx = -SEED_REACH; dx <= SEED_REACH; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        const distance = dx * dx + dy * dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height || distance > SEED_REACH * SEED_REACH || distance >= bestDistance) continue;
+        if (labels[ny * width + nx] !== 0) {
+          bestDistance = distance;
+          label = labels[ny * width + nx];
+        }
+      }
+    }
+    if (label === 0) missed.push(point);
+    else drop.add(label);
+  }
+  const kept = new Uint8Array(core.length);
+  const removed = new Uint8Array(core.length);
+  for (let index = 0; index < core.length; index++) {
+    if (!core[index]) continue;
+    if (drop.has(labels[index])) removed[index] = 1;
+    else kept[index] = 1;
+  }
+  return { core: kept, removed, missed };
+}
+
+/**
+ * Unión de las máscaras de las zonas elegidas, sin margen: de acá sale el color correcto. Suma las piezas de esos
+ * mismos colores que quedaron afuera de la zona por chicas (desde `minSpot`, después de una apertura que borra las
+ * motas sueltas del borde entre dos colores), aunque estén rodeadas por otra zona: así no queda a la vista una mancha
+ * del color que se pregunta.
+ */
+export function coreMask(analysis: Analysis, chosen: readonly number[]): Uint8Array {
+  const { width, height, labels, valid, regions, validPixels } = analysis;
   const core = new Uint8Array(width * height);
   for (const region of chosen) {
     const mask = regions[region].mask;
     for (let index = 0; index < core.length; index++) if (mask[index]) core[index] = 1;
   }
-  const grown = dilate(core, width, height, margin);
-  const result = new Uint8Array(core.length);
-  for (let index = 0; index < core.length; index++) {
-    if (core[index]) result[index] = 1;
-    else if (grown[index] && alpha[index] > 0 && (regionMap[index] === -1 || selected.has(regionMap[index]))) result[index] = 1;
-  }
-  return result;
-}
-
-/** Unión de las máscaras de las zonas elegidas, sin margen: de acá sale el color correcto. */
-export function coreMask(analysis: Analysis, chosen: readonly number[]): Uint8Array {
-  const core = new Uint8Array(analysis.width * analysis.height);
-  for (const region of chosen) {
-    const mask = analysis.regions[region].mask;
-    for (let index = 0; index < core.length; index++) if (mask[index]) core[index] = 1;
-  }
+  const groups = new Set(chosen.map((region) => regions[region].group));
+  let spots: Uint8Array = new Uint8Array(core.length);
+  for (let index = 0; index < core.length; index++) if (valid[index] && groups.has(labels[index]) && !core[index]) spots[index] = 1;
+  spots = open(spots, width, height, 1);
+  const { labels: pieces, sizes } = components(spots, width, height);
+  for (let index = 0; index < core.length; index++) if (spots[index] && sizes[pieces[index]] >= SEGMENT.minSpot * validPixels) core[index] = 1;
   return core;
 }
 

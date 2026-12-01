@@ -49,7 +49,7 @@ describe('data/mode.json', () => {
     const visible = visibleFranchises(allFranchises, rules);
     expect(visible.some((entry) => entry.slug === 'pokemon')).toBe(false);
     expect(visible).toHaveLength(3);
-    expect(allFranchises[0].modes).toHaveLength(8);
+    expect(allFranchises[0].modes).toHaveLength(9);
   });
 
   it('oculta un solo modo y conserva sus vecinos en el registro público', () => {
@@ -58,7 +58,7 @@ describe('data/mode.json', () => {
     const pokemon = visibleFranchises(allFranchises, rules).find((entry) => entry.slug === 'pokemon')!;
     expect(pokemon.modes.some((mode) => mode.slug === 'clasico')).toBe(false);
     expect(pokemon.modes.some((mode) => mode.slug === 'silueta')).toBe(true);
-    expect(pokemon.modes).toHaveLength(7);
+    expect(pokemon.modes).toHaveLength(8);
   });
 
   it('permite desactivar todas las secciones', () => {

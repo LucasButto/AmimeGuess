@@ -136,6 +136,42 @@ describe('selección por semillas', () => {
     expect(result.mask[18 * size + 36]).toBe(1);
   });
 
+  it('suma las manchas chicas del mismo color, aunque estén dentro de otra zona, y no las motas sueltas', () => {
+    // Mitad roja y mitad azul; en el azul, una mancha roja de 5 × 5 (más chica que una zona) y una mota de 2 × 2.
+    const size = 128;
+    const { image, fill } = canvas(size);
+    fill(4, 4, 120, 120, BLACK);
+    fill(5, 5, 58, 118, RED);
+    fill(63, 5, 60, 118, BLUE);
+    fill(90, 60, 5, 5, RED);
+    fill(100, 100, 2, 2, RED);
+    const result = evaluatePart(analyze(image), [at(20, 20, size)], NO_SKIN);
+    if (!result.ok) throw new Error('debería ser válida');
+    expect(result.mask[62 * size + 92]).toBe(1);
+    expect(result.mask[100 * size + 100]).toBe(0);
+    expect(result.mask[30 * size + 80]).toBe(0);
+  });
+
+  it('un punto de exclusión saca la pieza del mismo color donde cae', () => {
+    // Dos piezas rojas separadas por un contorno: la grande es la parte, la chica (la de abajo) se excluye.
+    const size = 96;
+    const { image, fill } = canvas(size);
+    fill(4, 4, 88, 88, BLACK);
+    fill(5, 5, 86, 55, RED);
+    fill(5, 62, 86, 29, RED);
+    const analysis = analyze(image);
+    const whole = evaluatePart(analysis, [at(20, 20, size)], NO_SKIN);
+    const cut = evaluatePart(analysis, [at(20, 20, size)], NO_SKIN, [at(40, 75, size)]);
+    if (!whole.ok || !cut.ok) throw new Error('deberían ser válidas');
+    expect(whole.mask[75 * size + 40]).toBe(1);
+    expect(cut.mask[75 * size + 40]).toBe(0);
+    expect(cut.mask[20 * size + 20]).toBe(1);
+    expect(cut.area).toBeLessThan(whole.area);
+    // Un punto que no cae en la parte es un error.
+    const outside = evaluatePart(analysis, [at(20, 20, size)], NO_SKIN, [at(1, 1, size)]);
+    expect(outside.ok).toBe(false);
+  });
+
   it('una semilla sobre el contorno busca la zona más cercana', () => {
     const { image, size } = figure();
     const analysis = analyze(image);
