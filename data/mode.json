@@ -50,16 +50,16 @@
         "try": 9
       },
       {
+        "slug": "color",
+        "name": "Color",
+        "status": true,
+        "try": 1
+      },
+      {
         "slug": "estadisticas",
         "name": "Estadísticas",
         "status": true,
         "try": 4
-      },
-      {
-        "slug": "color",
-        "name": "Color",
-        "status": false,
-        "try": 1
       }
     ]
   },
