@@ -83,8 +83,9 @@ describe('data/mode.json', () => {
     for (const comingSoon of ['true', 1, null]) expect(sectionSchema.safeParse({ ...section, comingSoon }).success).toBe(false);
   });
 
-  it('con la configuración real, solo Yu-Gi-Oh está "Próximamente"', () => {
-    for (const franchise of allFranchises) expect(isComingSoon(franchise.slug)).toBe(franchise.slug === 'yugioh');
+  it('con la configuración real, ninguna franquicia está "Próximamente" y Yu-Gi-Oh está oculta', () => {
+    for (const franchise of allFranchises) expect(isComingSoon(franchise.slug)).toBe(false);
+    expect(visibleFranchises(allFranchises).map((entry) => entry.slug)).toEqual(['pokemon', 'dragon-ball', 'naruto']);
     expect(isComingSoon('inexistente')).toBe(false);
   });
 
@@ -108,6 +109,6 @@ describe('data/mode.json', () => {
     rules.find((entry) => entry.slug === 'yugioh')!.status = false;
     rules.find((entry) => entry.slug === 'dragon-ball')!.status = false;
     expect(homeChannels(allFranchises, rules).map((entry) => [entry.slug, entry.comingSoon])).toEqual([['pokemon', false], ['naruto', false], ['yugioh', true]]);
-    expect(homeChannels(allFranchises).map((entry) => entry.slug)).toEqual(['pokemon', 'dragon-ball', 'naruto', 'yugioh']);
+    expect(homeChannels(allFranchises).map((entry) => entry.slug)).toEqual(['pokemon', 'dragon-ball', 'naruto']);
   });
 });
