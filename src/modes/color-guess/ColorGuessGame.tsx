@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { GameShell } from '@/components/game-shell/GameShell';
 import { AttemptsStatus } from '@/components/game-shell/AttemptsStatus';
 import { DockAction, useDockTarget } from '@/components/game-shell/GameDock';
@@ -17,10 +17,14 @@ import { useHaptics } from '@/components/useHaptics';
 import { getLocalStorage, readState, STORAGE_PREFIX, writeState } from '@/engine/storage';
 import type { Entity } from '@/engine/types';
 import { es } from '@/i18n/es';
-import { ColorCanvas } from './ColorCanvas';
 import { ColorControls } from './ColorControls';
+import { ColorStage } from './ColorStage';
+import { ColorSummary } from './ColorSummary';
 import { hsvToRgb, rgbToHex } from './color';
-import { advance, averageOf, beatsGoal, confirmRound, DEFAULT_LEVEL, drawRounds, hintRange, isFinished, LEVELS, poolOf, poolSizeOf, restoreState, ROUNDS, shareMarkOf, type DrawnRound } from './logic';
+import { advance, averageOf, beatsGoal, confirmRound, DEFAULT_LEVEL, drawRounds, hintRange, imageOf, isFinished, LEVELS, poolOf, poolSizeOf, restoreState, ROUNDS, shareMarkOf, type DrawnRound } from './logic';
+import { usePractice } from './practice';
+import { ScoreMeter, Swatch } from './ResultParts';
+import { SUMMARY_READ_MS } from './summary';
 import type { ColorGuessConfig, ColorPart, ColorState, Hsv } from './types';
 import styles from './ColorGuessGame.module.scss';
 
@@ -87,22 +91,27 @@ export function ColorGuessGame({ franchise, mode, modes, config, entities, parts
         </section>
       )}
     >
-      {(session) => <ColorGuessSession session={session} config={config} level={level} entities={entities} pool={poolOf(parts, entities, session.active)} />}
+      {(session) => <ColorGuessSession session={session} config={config} level={level} entities={entities} parts={parts} pool={poolOf(parts, entities, session.active)} />}
     </GameShell>
   );
 }
 
-function ColorGuessSession({ session, config, level, entities, pool }: { session: GameSession; config: ColorGuessConfig; level: number; entities: readonly Entity[]; pool: readonly ColorPart[] }) {
+const ignoreFinish = () => undefined;
+
+function ColorGuessSession({ session, config, level, entities, parts, pool }: { session: GameSession; config: ColorGuessConfig; level: number; entities: readonly Entity[]; parts: readonly ColorPart[]; pool: readonly ColorPart[] }) {
   const rounds = useMemo(() => drawRounds(pool, session), [pool, session]);
+  const practice = usePractice(entities, parts);
+  const practiceSession = useMemo(() => ({ ...session, filterKey: `~practice`, onFinish: ignoreFinish }), [session]);
+  if (practice) return <ColorGuessBoard key={practice.key} practice session={practiceSession} config={config} level={level} entities={entities} rounds={practice.rounds} />;
   if (rounds.length < ROUNDS) return <p role="status">{copy.noRounds}</p>;
   return <ColorGuessBoard session={session} config={config} level={level} entities={entities} rounds={rounds} />;
 }
 
-export function ColorGuessBoard({ session, config, level, entities, rounds }: { session: GameSession; config: ColorGuessConfig; level: number; entities: readonly Entity[]; rounds: readonly DrawnRound[] }) {
+export function ColorGuessBoard({ session, config, level, entities, rounds, practice = false }: { session: GameSession; config: ColorGuessConfig; level: number; entities: readonly Entity[]; rounds: readonly DrawnRound[]; practice?: boolean }) {
   const goal = config.goals[level];
   const levelName = copy.levels[level];
   const byId = useMemo(() => new Map(entities.map((entity) => [entity.id, entity])), [entities]);
-  const [state, setState] = useState<ColorState>(() => restoreState(readState(getLocalStorage(), session), rounds, config.scale));
+  const [state, setState] = useState<ColorState>(() => restoreState(practice ? null : readState(getLocalStorage(), session), rounds, config.scale));
   const stateRef = useRef(state);
   const { lost, surrender } = useSurrender(session);
   const play = useSound();
@@ -121,8 +130,6 @@ export function ColorGuessBoard({ session, config, level, entities, rounds }: { 
   const pick = state.draft.pick;
   const hint = revealed ? record.hint : state.draft.hint;
   const band = hint ? hintRange(round.part.answer, round.hintOffset) : null;
-  const scores = state.rounds.map((item) => item.score);
-  const average = averageOf(scores);
 
   const reportOf = useCallback(
     (next: ColorState, fresh: boolean): FinishReport => {
@@ -140,6 +147,10 @@ export function ColorGuessBoard({ session, config, level, entities, rounds }: { 
         summary: copy.summary(levelName, Array.from({ length: ROUNDS }, (_, position) => nextScores[position] ?? 0)),
         grid: [marks],
         shareLine: copy.shareLine(levelName, nextAverage),
+        // El resultado se ve en la pantalla del juego, con el puntaje que cuenta: el marco no baja la página y en el
+        // teléfono espera antes de abrir su hoja.
+        keepScroll: true,
+        sheetDelayMs: SUMMARY_READ_MS,
       };
     },
     [goal, levelName],
@@ -154,10 +165,11 @@ export function ColorGuessBoard({ session, config, level, entities, rounds }: { 
 
   const save = useCallback(
     (next: ColorState) => {
+      if (practice) return;
       const result = isFinished(next) ? (beatsGoal(averageOf(next.rounds.map((item) => item.score)), goal) ? 'won' : 'lost') : 'playing';
       writeState(getLocalStorage(), session, { attempts: [...next.rounds], draft: next.draft, result });
     },
-    [session, goal],
+    [session, goal, practice],
   );
 
   function commit(next: ColorState) {
@@ -216,32 +228,13 @@ export function ColorGuessBoard({ session, config, level, entities, rounds }: { 
   const picked = hsvToRgb(pick);
   const last = state.draft.advanced === ROUNDS - 1;
   const nextLabel = last ? copy.viewResult : copy.next;
-  const image = entity?.image ? `/img/${entity.image}-512.webp` : '';
+  const image = imageOf(round.part, entity);
   const controls = <ColorControls pick={pick} onChange={setPick} onCommit={() => save(stateRef.current)} hint={band} disabled={over || revealed} />;
 
   if (over) {
     return (
       <div className={styles.root} data-game-mode="color" data-game-ready="true" data-over="true">
-        <section className={styles.final} data-part="result" data-won={beatsGoal(average, goal)}>
-          <p className={styles.finalLevel}>{copy.levels[level]} · {copy.levelGoal(goal)}</p>
-          <p className={styles.finalScore}>{copy.score(average)}</p>
-          <h3 className={styles.roundsTitle}>{copy.roundsTitle}</h3>
-          <ol className={styles.roundsList}>
-            {rounds.map((item, position) => {
-              const done = state.rounds[position];
-              const owner = byId.get(item.part.entity);
-              return (
-                <li key={item.part.id} className={styles.roundRow}>
-                  {done && <span className={styles.miniSwatches} aria-hidden="true">
-                    <span className={styles.miniSwatch} style={{ background: rgbToHex(hsvToRgb(done.pick)) }} />
-                    <span className={styles.miniSwatch} style={{ background: item.part.answer }} />
-                  </span>}
-                  <span>{copy.roundLine(owner?.name.es ?? item.part.entity, item.part.part, done?.score ?? 0, done?.hint ?? false)}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+        <ColorSummary rounds={rounds} records={state.rounds} byId={byId} levelName={levelName} goal={goal} animate={restored === null} />
       </div>
     );
   }
@@ -251,33 +244,22 @@ export function ColorGuessBoard({ session, config, level, entities, rounds }: { 
       <div className={styles.summary}>
         <AttemptsStatus><span>{copy.round(index + 1, ROUNDS)}</span></AttemptsStatus>
         <span className={styles.levelBadge}>{copy.levels[level]} · {copy.levelGoal(goal)}</span>
-        <SurrenderButton scored onConfirm={() => surrender(state.rounds, reportOf(state, true), state.draft)} />
+        {!practice && <SurrenderButton scored onConfirm={() => surrender(state.rounds, reportOf(state, true), state.draft)} />}
       </div>
       <div className={styles.layout}>
         <section className={styles.visor} data-part="visor">
           <h2 className={styles.question}>{copy.question(round.part.part, name)}</h2>
-          <div className={styles.frame}>
-            <ColorCanvas key={round.part.id} image={image} mask={round.part.mask} color={revealed ? null : picked} label={revealed ? copy.original(name) : copy.picture(round.part.part, name)} />
-          </div>
+          <ColorStage key={round.part.id} image={image} mask={round.part.mask} color={revealed ? hsvToRgb(record.pick) : picked} revealed={revealed} animate={justConfirmed} label={revealed ? copy.compare(name) : copy.picture(round.part.part, name)} />
         </section>
         <div className={styles.side}>
           {revealed ? (
             <section ref={resultRef} className={styles.result} data-part="result" aria-live="polite">
+              {/* En el mismo orden que los lados de la imagen: el correcto a la izquierda y el elegido a la derecha. */}
               <div className={styles.swatches}>
-                <figure className={styles.swatch}>
-                  <span className={styles.swatchColor} style={{ background: rgbToHex(hsvToRgb(record.pick)) }} />
-                  <figcaption>{copy.yours}</figcaption>
-                </figure>
-                <figure className={styles.swatch}>
-                  <span className={styles.swatchColor} style={{ background: round.part.answer }} />
-                  <figcaption>{copy.correct}</figcaption>
-                </figure>
+                <Swatch color={round.part.answer} label={copy.correct} />
+                <Swatch color={rgbToHex(hsvToRgb(record.pick))} label={copy.yours} />
               </div>
-              {/* El puntaje como medidor que se llena (la piel lo dibuja a su manera); la fracción es un valor de ejecución. */}
-              <span className={styles.meter} data-part="score-meter" data-mark={shareMarkOf(record.score)} style={{ '--score': record.score / 10 } as CSSProperties} aria-hidden="true">
-                <span className={styles.meterLabel} data-part="score-meter-label">{copy.meterLabel}</span>
-                <span className={styles.meterTrack} data-part="score-meter-track"><span className={styles.meterFill} data-part="score-meter-fill" /></span>
-              </span>
+              <ScoreMeter score={record.score} />
               <p className={styles.scoreLine}>
                 <span className={styles.scoreLabel}>{copy.scoreLabel}</span>
                 <strong className={styles.score} data-mark={shareMarkOf(record.score)}>{copy.score(record.score)}</strong>

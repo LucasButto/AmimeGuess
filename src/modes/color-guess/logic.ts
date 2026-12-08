@@ -50,6 +50,9 @@ export interface DrawnRound {
   readonly hintOffset: number;
 }
 
+/** La imagen sobre la que se pinta: la máscara se armó sobre la imagen propia del modo cuando la parte tiene una (Torkoal sin humo). */
+export const imageOf = (part: ColorPart, entity: Entity | undefined): string => part.image ?? (entity?.image ? `/img/${entity.image}-512.webp` : '');
+
 /**
  * Las rondas del reto, con la semilla de `(franchise, mode, filterKey, day)`: primero una mezcla de los personajes
  * (ordenados por id) de la que salen los `ROUNDS` primeros, todos con la misma chance aunque tengan varias partes; y

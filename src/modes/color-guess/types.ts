@@ -13,6 +13,8 @@ export interface ColorPart {
   readonly answer: string;
   /** Ruta pública de la máscara (PNG de 512 px). */
   readonly mask: string;
+  /** Imagen propia del modo, cuando reemplaza a la de la entidad (la máscara se armó sobre ella). */
+  readonly image?: string;
   /** Fracción de la figura que cubre la parte. */
   readonly area: number;
 }

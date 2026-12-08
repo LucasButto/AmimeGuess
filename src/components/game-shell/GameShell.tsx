@@ -153,7 +153,7 @@ export function GameShell({
   const resultRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const target = resultRef.current;
-    if (!report?.fresh || !target) return;
+    if (!report?.fresh || report.keepScroll || !target) return;
     // Con el diseño de app, la última animación del juego (la revelación del Clásico, la comparación) termina antes de bajar.
     if (!appShell) return scrollToElement(target);
     let cancel: (() => void) | undefined;

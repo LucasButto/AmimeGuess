@@ -27,10 +27,60 @@
 // --- La imagen ---
 .visor { @include m.engine-panel; display: grid; gap: t.$space-3; justify-items: center; min-inline-size: 0; }
 .question { font-size: t.$font-size-lg; line-height: t.$line-height-tight; text-align: center; overflow-wrap: anywhere; }
-.frame { inline-size: min(100%, 26rem); }
+.frame { position: relative; inline-size: min(100%, 26rem); }
 .canvas { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; }
 .canvas[data-loading] { opacity: 0; }
 @include bp.motion-ok { .canvas { transition: opacity 160ms ease-out; } }
+
+// --- La línea que compara los dos colores, sobre la imagen ya confirmada ---
+// `--split` (0 a 1) es un valor de ejecución; la línea se mueve con transform. El recorte evita que desborde.
+.compare {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.compareRange { position: absolute; inset: 0; inline-size: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.divider { position: absolute; inset: 0; transform: translateX(calc(var(--split) * 100%)); pointer-events: none; }
+.dividerLine {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -0.1875rem;
+  inline-size: 0.375rem;
+  background: t.token('surface-panel');
+  border-inline: 1px solid t.token('ink');
+}
+.knob {
+  position: absolute;
+  inset-block-start: calc(50% - 1.375rem);
+  inset-inline-start: -1.375rem;
+  display: grid;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: t.$space-1;
+  border: 0.1875rem solid t.token('ink');
+  border-radius: t.$radius-full;
+  background: t.token('surface-panel');
+  color: t.token('ink');
+}
+.compareRange:focus-visible ~ .divider .knob { outline: 0.1875rem solid t.token('focus-color'); outline-offset: 0.125rem; }
+.sideTag {
+  position: absolute;
+  inset-block-end: t.$space-1;
+  padding: 0 t.$space-2;
+  border: 1px solid t.token('ink');
+  border-radius: t.$radius-sm;
+  background: t.token('surface-panel');
+  font-size: t.$font-size-sm;
+  font-weight: t.$font-weight-bold;
+  pointer-events: none;
+}
+.sideTag[data-side='left'] { inset-inline-start: t.$space-1; }
+.sideTag[data-side='right'] { inset-inline-end: t.$space-1; }
+.sideTag[data-hidden] { opacity: 0; }
+@include bp.motion-ok { .sideTag { transition: opacity 160ms ease-out; } }
 
 // En el teléfono con el diseño de app la imagen ocupa lo que queda entre las dos barras, sin tener que bajar.
 .frame {
@@ -146,7 +196,7 @@
 }
 .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: t.$space-3; }
 .swatch { display: grid; gap: t.$space-1; margin: 0; text-align: center; font-size: t.$font-size-sm; }
-.swatchColor { display: block; block-size: 3rem; border: 1px solid t.token('ink'); border-radius: t.$radius-sm; }
+.swatchColor { display: block; block-size: 3rem; border: 1px solid t.token('ink'); border-radius: t.$radius-sm; background: var(--swatch); }
 // El medidor del puntaje: una barra que se llena según `--score` (0 a 1). Sin piel, lo mínimo; el color sigue la marca de la ronda.
 .meter { display: flex; align-items: center; gap: t.$space-2; font-size: t.$font-size-sm; font-weight: t.$font-weight-bold; }
 .meterTrack { position: relative; flex: 1; block-size: 0.75rem; overflow: hidden; border: 1px solid t.token('ink'); }
@@ -166,18 +216,123 @@
 .scoreLabel { font-size: t.$font-size-sm; }
 .score { font-size: t.$font-size-xl; font-variant-numeric: tabular-nums; line-height: t.$line-height-tight; }
 
-// --- Resultado final ---
-.final { @include m.engine-panel; display: grid; gap: t.$space-3; min-inline-size: 0; }
-.finalLevel { font-size: t.$font-size-sm; color: t.token('ink-muted'); }
-.finalScore { font-size: t.$font-size-2xl; font-weight: t.$font-weight-bold; font-variant-numeric: tabular-nums; line-height: t.$line-height-tight; }
-.roundsTitle { font-size: t.$font-size-base; font-weight: t.$font-weight-bold; }
-.roundsList { display: grid; gap: t.$space-2; margin: 0; padding: 0; list-style: none; }
-.roundRow { display: flex; align-items: center; gap: t.$space-2; min-inline-size: 0; overflow-wrap: anywhere; }
-.miniSwatches { display: flex; flex: none; }
-.miniSwatch { display: block; inline-size: 1.5rem; block-size: 1.5rem; border: 1px solid t.token('ink'); }
+// --- Resultado final: el puntaje y una tarjeta por ronda ---
+// En el teléfono, el puntaje arriba y cada ronda en una fila (imagen a la izquierda); desde md las tres tarjetas van
+// lado a lado y desde lg el puntaje pasa a la izquierda de ellas.
+.final {
+  display: grid;
+  gap: t.$space-3;
+  min-inline-size: 0;
+  scroll-margin-block-start: t.$space-3;
+  @include m.app-shell { scroll-margin-block-start: calc(var(--app-bar-h) + #{t.$space-2}); }
+  @include m.app-shell-desktop { scroll-margin-block-start: t.$space-3; }
+}
+.total {
+  @include m.engine-panel;
+  container-type: inline-size;
+  display: grid;
+  gap: t.$space-2;
+  align-content: center;
+  justify-items: center;
+  min-inline-size: 0;
+  text-align: center;
+  padding-block: calc(#{t.$space-3} + #{t.token('frame-width')} + #{t.token('frame-inner-width')});
+  .meter { inline-size: min(100%, 18rem); }
+}
+.totalLevel { font-size: t.$font-size-sm; color: t.token('ink-muted'); }
+.totalScore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 t.$space-2;
+  line-height: t.$line-height-tight;
+  font-variant-numeric: tabular-nums;
+  strong { font-size: clamp(2.25rem, 10vw, 3.25rem); }
+  > span { font-size: t.$font-size-lg; }
+}
+.goalMark {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--goal) * 100% - 0.09375rem);
+  inline-size: 0.1875rem;
+  background: t.token('ink');
+}
+// El renglón del resultado guarda su alto mientras cuenta: no hay saltos al aparecer.
+.verdict { display: grid; align-items: center; min-block-size: 1.75rem; font-weight: t.$font-weight-bold; }
+@include bp.motion-ok { .verdict > span { animation: verdict-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both; } }
+@keyframes verdict-in { from { opacity: 0; transform: scale(0.9); } }
+
+.cards { display: grid; gap: t.$space-2; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.card {
+  @include m.engine-panel;
+  display: grid;
+  grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+  grid-template-areas: 'picture head' 'picture swatches' 'picture score';
+  align-content: center;
+  align-items: center;
+  gap: t.$space-1 t.$space-2;
+  min-inline-size: 0;
+  padding: calc(#{t.$space-2} + #{t.token('frame-width')} + #{t.token('frame-inner-width')});
+  // Cada muestra mide al menos lo que su nombre, que no se parte.
+  .swatches { grid-area: swatches; grid-template-columns: repeat(2, minmax(max-content, 1fr)); gap: t.$space-1; }
+  .swatch { white-space: nowrap; }
+  .swatchColor { block-size: 1.25rem; }
+  // La comparadora, más fina y con la manija más chica: acá no se arrastra.
+  .dividerLine { inset-inline-start: -0.0625rem; inline-size: 0.125rem; }
+  .knob { inset-block-start: calc(50% - 0.5rem); inset-inline-start: -0.5rem; inline-size: 1rem; block-size: 1rem; }
+}
+.swatchColor[data-empty] { background: transparent; border-style: dashed; }
+.cardHead { grid-area: head; display: grid; gap: t.$space-1; justify-items: start; min-inline-size: 0; }
+// En el teléfono el orden de las filas ya dice cuál es cada ronda.
+.cardRound { display: none; font-size: t.$font-size-sm; }
+.cardName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: t.$font-size-lg;
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-tight;
+}
+.cardPicture { grid-area: picture; position: relative; overflow: hidden; inline-size: 100%; max-inline-size: 15rem; justify-self: center; }
+.cardScore {
+  grid-area: score;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: t.$space-1 t.$space-2;
+  min-inline-size: 0;
+  strong { font-size: t.$font-size-lg; font-variant-numeric: tabular-nums; line-height: t.$line-height-tight; }
+  small { grid-column: 1 / -1; font-size: t.$font-size-sm; }
+}
+// En el resultado la cuenta mueve las barras.
+.meter[data-live] .meterFill { animation: none; }
+
+@include bp.min-width('md') {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 t.$space-3; }
+  // Las tres tarjetas comparten las filas: un nombre de dos renglones no corre la imagen ni el puntaje de las otras.
+  .card {
+    grid-row: span 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-template-areas: 'head' 'picture' 'swatches' 'score';
+    gap: t.$space-2;
+  }
+  .cardRound { display: inline-block; }
+  .card .swatchColor { block-size: 1.5rem; }
+  .card .knob { inset-block-start: calc(50% - 0.6875rem); inset-inline-start: -0.6875rem; inline-size: 1.375rem; block-size: 1.375rem; }
+  .cardHead { align-self: start; justify-items: center; text-align: center; }
+  .cardScore { text-align: center; }
+}
 
 // Desde lg (y en escritorio sin diseño de app): la imagen y los controles en dos columnas.
 @include bp.min-width('lg') {
   .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .track { --thumb: 2.5rem; }
+  .final { grid-template-columns: minmax(15rem, 1fr) minmax(0, 3fr); }
+  .total { gap: t.$space-4; }
+  // En la columna angosta, "/ 10" sigue al lado del número.
+  .totalScore { flex-wrap: nowrap; }
+  // En la columna del puntaje, la dificultad va debajo de la barra.
+  .totalLevel { order: 1; }
+  .verdict { order: 2; }
 }

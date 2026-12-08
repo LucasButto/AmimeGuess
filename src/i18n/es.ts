@@ -519,7 +519,7 @@ export const es = {
             {
               name: "PokéAPI",
               url: "https://pokeapi.co",
-              text: "Especies, tipos, estadísticas, movimientos, descripciones de la Pokédex en español y arte oficial.",
+              text: "Especies, tipos, estadísticas, movimientos, descripciones de la Pokédex en español y arte oficial (y, para el modo Color, alguna ilustración de Dream World, como la de Torkoal sin humo). La imagen de Ceruledge de ese modo es de otra fuente: licencia a confirmar.",
             },
             {
               name: "TCGdex",
@@ -1164,7 +1164,8 @@ export const es = {
     hintUsed: "El tono correcto está en la franja marcada (−1 punto).",
     hintBand: (start: number, end: number) => `Ayuda: el tono está entre ${start}° y ${end}°`,
     picture: (part: string, name: string) => `${name}, con ${part} pintado del color elegido`,
-    original: (name: string) => `${name}, con sus colores originales`,
+    compare: (name: string) => `${name}: a la izquierda de la línea, sus colores originales; a la derecha, tu color`,
+    compareSlider: "Mover la línea para comparar los dos colores",
     won: "¡Superaste la meta!",
     lost: "No llegaste a la meta",
     average: (value: number) => `Promedio: ${decimal(value)}`,
@@ -1172,9 +1173,14 @@ export const es = {
       `Promedio ${decimal(average)} de 10. La meta era más de ${goalText(goal)}.`,
     summary: (level: string, scores: readonly number[]) =>
       `${level} · Rondas: ${scores.map(decimal).join(" · ")}`,
+    // Resultado final: el puntaje grande (el número cuenta; "/ 10" queda quieto) y una tarjeta por ronda.
+    scoreNumber: (value: number) => decimal(value),
+    outOf: "/ 10",
     roundsTitle: "Tus rondas",
-    roundLine: (name: string, part: string, score: number, hint: boolean) =>
-      `${name} · ${part}: ${decimal(score)}${hint ? " (con ayuda)" : ""}`,
+    roundLabel: (round: number) => `Ronda ${round}`,
+    original: (name: string) => `${name}, con sus colores originales`,
+    unplayed: "Sin jugar",
+    withHint: "Con ayuda",
     shareLine: (level: string, average: number) => `${level} · Promedio ${decimal(average)} / 10`,
     noRounds:
       "Con estos filtros no hay personajes suficientes para el reto. Activá más series.",

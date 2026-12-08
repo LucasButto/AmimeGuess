@@ -145,6 +145,8 @@ export interface FinishReport {
    * el juego (por ejemplo, los dos valores de una comparación). Sin esto, `RESULT_SETTLE_MS`.
    */
   readonly settleMs?: number;
+  /** El juego termina en su propia pantalla de resultado: el marco no baja la página hasta el resumen. */
+  readonly keepScroll?: boolean;
   /** Espera antes de abrir automáticamente la hoja móvil de un resultado recién terminado. */
   readonly sheetDelayMs?: number;
   /** Versus, Estadísticas: el total de cada combinación, en orden. */

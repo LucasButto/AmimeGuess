@@ -292,6 +292,42 @@
 
   [data-part='controls'] label > span:first-child { text-transform: uppercase; }
 
+  // La línea que compara los colores, como una Poké Ball estirada: roja arriba de la manija y blanca abajo, con borde oscuro.
+  [data-part='compare-line'] {
+    border: 0;
+    background: linear-gradient(var(--palette-red) 50%, var(--palette-white) 0);
+    box-shadow: 0 0 0 0.125rem var(--palette-frame);
+  }
+
+  // Los dos colores del resultado: píldoras pixeladas como los chips de filtro, sin texto adentro.
+  [data-part='swatch'] {
+    @include m.pixel-frame($fill: var(--swatch), $outer: var(--palette-frame), $inner: transparent, $width: var(--px), $inner-width: 0px, $clip: var(--clip-chip), $radius: 0);
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  [data-part='compare-handle'] {
+    border: 0;
+    border-radius: 0;
+    background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+    svg { display: none; }
+  }
+  // Los rótulos sobre la imagen: píldoras como las de los filtros, con el texto adentro.
+  [data-part='compare-tag'] {
+    @include m.pixel-frame($fill: var(--palette-white), $outer: var(--chip-edge), $inner: transparent, $width: var(--px), $inner-width: 0px, $clip: var(--clip-chip), $radius: 0);
+    // El marco pone `position: relative`; el rótulo sigue en su esquina.
+    position: absolute;
+    // Las dos miden lo mismo. La letra suma su separación después del último carácter: se compensa a la izquierda.
+    min-inline-size: 6.5rem;
+    padding: 0.25rem 0.75rem;
+    padding-inline-start: calc(0.75rem + var(--body-letter-spacing));
+    text-align: center;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--chip-ink);
+  }
+
   // La barra de PS: el rótulo amarillo sobre la cápsula oscura y la barra con borde blanco, como en el combate.
   [data-part='score-meter'] {
     gap: 0;
@@ -314,6 +350,46 @@
   [data-part='score-meter-fill'] { background: var(--palette-grass-1); }
   [data-part='score-meter'][data-mark='partial'] [data-part='score-meter-fill'] { background: var(--palette-yellow); }
   [data-part='score-meter'][data-mark='incorrect'] [data-part='score-meter-fill'] { background: var(--palette-red-bright); }
+
+  // Resultado final: el número va en la letra de los títulos y, al terminar de contar, su cuadro toma el anillo verde o rojo.
+  [data-part='total-score'] strong {
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 17cqi, 3rem);
+    letter-spacing: 0;
+    text-shadow: 0.1875rem 0.1875rem 0 var(--palette-ink-shadow);
+  }
+  // La letra es de ancho fijo y la coma dejaba un hueco.
+  [data-part='decimal-mark'] { margin-inline: -0.12em -0.28em; }
+  // En el teléfono, las muestras de las tarjetas del resultado son rectángulos: tan chicas, la píldora se deformaba.
+  [data-part='card'] [data-part='swatch'] {
+    --clip-chip: none;
+    @include bp.min-width('md') { --clip-chip: inherit; }
+  }
+  [data-done][data-won='true'] [data-part='total'] { --frame-inner: var(--palette-grass-1); }
+  [data-done][data-won='false'] [data-part='total'] { --frame-inner: var(--palette-red); }
+  // La meta, en amarillo con borde oscuro para que se vea también sobre la barra verde.
+  [data-part='goal-mark'] {
+    background: var(--palette-yellow);
+    box-shadow: 0 0 0 0.0625rem var(--palette-frame);
+  }
+  // En las tarjetas del resultado la línea es más fina, y su borde también.
+  [data-part='card'] [data-part='compare-line'] { box-shadow: 0 0 0 1px var(--palette-frame); }
+  [data-part='verdict'] > span,
+  [data-part='card-round'] {
+    @include m.pixel-frame($fill: var(--verdict-fill, var(--chip-on-fill)), $outer: var(--chip-edge), $inner: transparent, $width: var(--px), $inner-width: 0px, $clip: var(--clip-chip), $radius: 0);
+    padding: 0.125rem 0.625rem;
+    padding-inline-start: calc(0.625rem + var(--body-letter-spacing));
+    color: var(--verdict-ink, var(--chip-on-ink));
+  }
+  [data-won='true'] [data-part='verdict'] { --verdict-fill: var(--palette-grass-1); --verdict-ink: var(--palette-frame); }
+  [data-won='false'] [data-part='verdict'] { --verdict-fill: var(--palette-red); --verdict-ink: var(--palette-white); }
+  // Cada imagen, en una pantallita blanca con borde oscuro.
+  [data-part='card-picture'] {
+    background: var(--palette-white);
+    box-shadow: 0 0 0 var(--px-half) var(--palette-frame);
+  }
+  // Lo que no se jugó: la píldora rayada.
+  [data-part='swatch'][data-empty] { --swatch: repeating-linear-gradient(45deg, var(--palette-gray) 0 0.25rem, var(--palette-cream) 0.25rem 0.5rem); }
 }
 
 @supports (inline-size: round(up, 1em, 1px)) {
