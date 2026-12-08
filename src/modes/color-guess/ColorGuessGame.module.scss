@@ -278,7 +278,7 @@
   .swatches { grid-area: swatches; grid-template-columns: repeat(2, minmax(max-content, 1fr)); gap: t.$space-1; }
   .swatch { white-space: nowrap; }
   .swatchColor { block-size: 1.25rem; }
-  // La comparadora, más fina y con la manija más chica: acá no se arrastra.
+  // La comparadora, más fina y con la manija más chica.
   .dividerLine { inset-inline-start: -0.0625rem; inline-size: 0.125rem; }
   .knob { inset-block-start: calc(50% - 0.5rem); inset-inline-start: -0.5rem; inline-size: 1rem; block-size: 1rem; }
 }

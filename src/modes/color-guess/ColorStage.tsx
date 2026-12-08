@@ -65,7 +65,8 @@ export function ColorStage({ image, mask, color, revealed, animate, label }: Col
   );
 }
 
-function CompareBar({ split, onMove }: { split: number; onMove: (split: number) => void }) {
+/** La línea que se arrastra sobre la imagen; `tags` escribe en las esquinas cuál es cada color. */
+export function CompareBar({ split, onMove, tags = true }: { split: number; onMove: (split: number) => void; tags?: boolean }) {
   const startX = useRef<number | null>(null);
   const dragging = useRef(false);
 
@@ -109,8 +110,12 @@ function CompareBar({ split, onMove }: { split: number; onMove: (split: number) 
           </svg>
         </span>
       </div>
-      <span className={styles.sideTag} data-part="compare-tag" data-side="left" data-hidden={split < TAG_ROOM || undefined} aria-hidden="true">{copy.correct}</span>
-      <span className={styles.sideTag} data-part="compare-tag" data-side="right" data-hidden={split > 1 - TAG_ROOM || undefined} aria-hidden="true">{copy.yours}</span>
+      {tags && (
+        <>
+          <span className={styles.sideTag} data-part="compare-tag" data-side="left" data-hidden={split < TAG_ROOM || undefined} aria-hidden="true">{copy.correct}</span>
+          <span className={styles.sideTag} data-part="compare-tag" data-side="right" data-hidden={split > 1 - TAG_ROOM || undefined} aria-hidden="true">{copy.yours}</span>
+        </>
+      )}
     </div>
   );
 }

@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import type { Entity } from '@/engine/types';
 import { es } from '@/i18n/es';
 import { hexToRgb, hsvToRgb, rgbToHex } from './color';
 import { ColorCanvas } from './ColorCanvas';
 import styles from './ColorGuessGame.module.scss';
-import { MIDDLE } from './compare';
+import { CompareBar } from './ColorStage';
+import { clampSplit, MIDDLE } from './compare';
 import { averageOf, beatsGoal, imageOf, type DrawnRound } from './logic';
 import { ScoreMeter, Swatch } from './ResultParts';
 import { SUMMARY_MS, summaryFrame } from './summary';
@@ -80,6 +81,9 @@ export function ColorSummary({ rounds, records, byId, levelName, goal, animate }
 function RoundCard({ number, round, record, owner, score }: { number: number; round: DrawnRound; record: RoundRecord | undefined; owner: Entity | undefined; score: number }) {
   // El corte va por la mitad de la parte pintada, así se ven los dos colores aunque esté de un solo lado.
   const [middle, setMiddle] = useState(MIDDLE);
+  // Donde la haya dejado quien juega; hasta que la mueva, en la mitad de la parte.
+  const [moved, setMoved] = useState<number | null>(null);
+  const split = moved ?? middle;
   const name = owner?.name.es ?? round.part.entity;
   const picked = record ? hsvToRgb(record.pick) : null;
   return (
@@ -89,14 +93,9 @@ function RoundCard({ number, round, record, owner, score }: { number: number; ro
         <p className={styles.cardName}>{name}</p>
       </div>
       <div className={styles.cardPicture} data-part="card-picture">
-        <ColorCanvas image={imageOf(round.part, owner)} mask={round.part.mask} color={picked ?? hexToRgb(round.part.answer)} split={picked ? middle : 1} onReady={setMiddle} label={picked ? copy.compare(name) : copy.original(name)} />
-        {picked && (
-          // La comparadora de cada ronda en chico y quieta.
-          <div className={styles.divider} style={{ '--split': middle } as CSSProperties} aria-hidden="true">
-            <span className={styles.dividerLine} data-part="compare-line" />
-            <span className={styles.knob} data-part="compare-handle" />
-          </div>
-        )}
+        <ColorCanvas image={imageOf(round.part, owner)} mask={round.part.mask} color={picked ?? hexToRgb(round.part.answer)} split={picked ? split : 1} onReady={setMiddle} label={picked ? copy.compare(name) : copy.original(name)} />
+        {/* La comparadora de cada ronda, en chico y sin rótulos: las muestras de abajo ya dicen cuál es cada lado. */}
+        {picked && <CompareBar split={split} onMove={(next) => setMoved(clampSplit(next))} tags={false} />}
       </div>
       {/* En el mismo orden que los lados de la imagen: el correcto a la izquierda y el elegido a la derecha. */}
       <div className={styles.swatches}>
