@@ -5,7 +5,7 @@
 //
 // Todo es puro y determinista: la misma imagen y los mismos parámetros dan siempre el mismo resultado.
 
-import { DARK, MERGE, SEGMENT } from './config.ts';
+import { CONTAIN, DARK, DOMINANT, MERGE, MERGE_FINE, MERGE_STRICT, RULES, SEGMENT } from './config.ts';
 import { chroma, hueDistance, hue, rgbToOklab, type Lab } from './oklab.ts';
 
 export interface RgbaImage {
@@ -18,6 +18,8 @@ export interface RgbaImage {
 export interface SegmentOptions {
   readonly k?: number;
   readonly hue?: number;
+  /** Separación fina de los grises (`MERGE_FINE`): para personajes con dos partes casi grises, como el cuerpo y las vendas de Hitmonlee. */
+  readonly fine?: boolean | 'strict';
 }
 
 export interface Region {
@@ -233,7 +235,7 @@ export function kmeans(points: Float64Array, k: number, seed: number, maxIterati
  * Agrupa los centros (en OKLab, sin pesos) que son el mismo color con distinta luz, con las reglas de `MERGE` y el
  * umbral de tono `hueThreshold`. Devuelve el grupo de cada centro, numerados por orden de aparición.
  */
-export function mergeCenters(centers: readonly Lab[], hueThreshold: number): number[] {
+export function mergeCenters(centers: readonly Lab[], hueThreshold: number, merge: { readonly colored: number; readonly lightness: number; readonly chroma: number; readonly grayLightness: number } = MERGE): number[] {
   const parent = centers.map((_, index) => index);
   const find = (index: number): number => {
     let root = index;
@@ -246,10 +248,10 @@ export function mergeCenters(centers: readonly Lab[], hueThreshold: number): num
       const cj = chroma(centers[j]);
       const dl = Math.abs(centers[i].L - centers[j].L);
       let same: boolean;
-      if (Math.min(ci, cj) > MERGE.colored) {
-        same = hueDistance(hue(centers[i]), hue(centers[j])) < hueThreshold && dl < MERGE.lightness && Math.abs(ci - cj) < MERGE.chroma;
+      if (Math.min(ci, cj) > merge.colored) {
+        same = hueDistance(hue(centers[i]), hue(centers[j])) < hueThreshold && dl < merge.lightness && Math.abs(ci - cj) < merge.chroma;
       } else {
-        same = Math.max(ci, cj) < MERGE.colored && dl < MERGE.grayLightness;
+        same = Math.max(ci, cj) < merge.colored && dl < merge.grayLightness;
       }
       if (same) parent[find(j)] = find(i);
     }
@@ -287,6 +289,49 @@ export function zoneColor(mask: Uint8Array, data: Uint8Array, lightness: Float32
     channels[1].push(data[index * 4 + 1]);
     channels[2].push(data[index * 4 + 2]);
   }
+  return channels.map((channel) => Math.round(median(channel))) as [number, number, number];
+}
+
+/**
+ * Color predominante de una máscara (el que más hay, no el de las sombras ni el de los brillos). Histograma del brillo
+ * OKLab en casillas de `DOMINANT.L` (dentro de una parte el tono casi no cambia). Las ilustraciones pintan cada color en
+ * dos tonos planos, luz y sombra, y la sombra a veces ocupa más: entre los picos (casillas con más píxeles que sus dos
+ * vecinas) cuyo puntaje, la casilla más sus vecinas, llega a `DOMINANT.peak` del más alto, se elige el más claro. Así
+ * gana el tono de luz y no un brillo chico ni la sombra. Devuelve la mediana RGB de los píxeles de ese pico y sus dos
+ * casillas vecinas. Cuenta solo los píxeles válidos (sin contornos ni bordes con alfa parcial) si la máscara tiene alguno.
+ */
+export function dominantColor(mask: Uint8Array, data: Uint8Array, valid?: Uint8Array): [number, number, number] {
+  const useValid = valid !== undefined && mask.some((value, index) => value && valid[index]);
+  const bins = Math.ceil(1 / DOMINANT.L) + 1;
+  const counts = new Array<number>(bins).fill(0);
+  const pixels: number[] = [];
+  const binOf: number[] = [];
+  for (let index = 0; index < mask.length; index++) {
+    if (!mask[index] || (useValid && !valid[index])) continue;
+    const bin = Math.min(bins - 1, Math.max(0, Math.floor(rgbToOklab(data[index * 4], data[index * 4 + 1], data[index * 4 + 2]).L / DOMINANT.L)));
+    counts[bin]++;
+    pixels.push(index);
+    binOf.push(bin);
+  }
+  if (pixels.length === 0) return [0, 0, 0];
+  const at = (bin: number) => (bin >= 0 && bin < bins ? counts[bin] : 0);
+  const score = (bin: number) => at(bin - 1) + at(bin) + at(bin + 1);
+  let top = 0;
+  for (let bin = 0; bin < bins; bin++) top = Math.max(top, score(bin));
+  let best = -1;
+  for (let bin = 0; bin < bins; bin++) {
+    if (counts[bin] === 0 || counts[bin] < at(bin - 1) || counts[bin] < at(bin + 1)) continue;
+    if (score(bin) < DOMINANT.peak * top) continue;
+    best = bin; // de menor a mayor brillo: queda el pico válido más claro
+  }
+  const channels: [number[], number[], number[]] = [[], [], []];
+  binOf.forEach((bin, i) => {
+    if (Math.abs(bin - best) > 1) return;
+    const index = pixels[i];
+    channels[0].push(data[index * 4]);
+    channels[1].push(data[index * 4 + 1]);
+    channels[2].push(data[index * 4 + 2]);
+  });
   return channels.map((channel) => Math.round(median(channel))) as [number, number, number];
 }
 
@@ -363,6 +408,7 @@ export function analyze(image: RgbaImage, options: SegmentOptions = {}): Analysi
       b: centers[center * 3 + 2] / WEIGHTS[2],
     })),
     hueThreshold,
+    options.fine === 'strict' ? MERGE_STRICT : options.fine ? MERGE_FINE : MERGE,
   );
   const labels = new Int16Array(total).fill(-1);
   for (let index = 0; index < total; index++) if (clusterOf[index] >= 0) labels[index] = groupOf[clusterOf[index]];
@@ -450,15 +496,70 @@ export function buildMask(
   core: Uint8Array = coreMask(analysis, chosen),
   blocked?: Uint8Array,
 ): Uint8Array {
-  const { width, height, regionMap, alpha } = analysis;
+  const { width, height, regionMap, alpha, valid, lightness, data, regions } = analysis;
   const selected = new Set(chosen);
+  const colors = chosen.map((region) => regions[region].lab);
+  const near = (index: number) => {
+    const lab = rgbToOklab(data[index * 4], data[index * 4 + 1], data[index * 4 + 2]);
+    return colors.some((color) => Math.hypot(lab.L - color.L, lab.a - color.a, lab.b - color.b) <= SEGMENT.marginDistance);
+  };
   const grown = dilate(core, width, height, margin);
   const result = new Uint8Array(core.length);
   for (let index = 0; index < core.length; index++) {
     if (core[index]) result[index] = 1;
-    else if (grown[index] && !blocked?.[index] && alpha[index] > 0 && (regionMap[index] === -1 || selected.has(regionMap[index]))) result[index] = 1;
+    else if (!grown[index] || blocked?.[index] || alpha[index] === 0) continue;
+    else if (selected.has(regionMap[index])) result[index] = 1;
+    // El margen suma el borde suave de la silueta y los píxeles claros de transición, pero no los trazos oscuros (contornos,
+    // pupilas, ojos cerrados) ni los píxeles de otro color que quedaron sin zona (el blanco de un ojo): pintados seguirían
+    // casi negros, y así un ojo chico no queda tapado.
+    else if (regionMap[index] === -1 && !valid[index] && lightness[index] >= DARK.L) result[index] = 1;
+    // Los píxeles sin zona casi del color de la parte (la transición clara junto al contorno de un cuerpo pálido) sí entran.
+    else if (regionMap[index] === -1 && near(index)) result[index] = 1;
   }
   return result;
+}
+
+/**
+ * Saca de la máscara lo que quedó del otro lado de una línea. El cierre de las zonas y el margen saltan los contornos finos
+ * y pintan el brillo pegado a ellos, que es de otro color. Se queda lo que es del color de la parte, lo que la entrada
+ * pidió (`forced`: marcas, varita, relleno) y lo que se alcanza desde ahí sin atravesar un píxel oscuro (en diagonal, solo
+ * si uno de los dos píxeles del codo es claro). Solo saca píxeles claros.
+ */
+export function stopAtLines(analysis: Analysis, chosen: readonly number[], mask: Uint8Array, forced: Uint8Array): Uint8Array {
+  const { width, height, alpha, lightness, data, regions } = analysis;
+  const colors = chosen.map((region) => regions[region].lab);
+  const line = Math.min(CONTAIN.lineL, Math.min(...colors.map((color) => color.L)) - CONTAIN.lineGap);
+  const alike = (index: number) => {
+    const lab = rgbToOklab(data[index * 4], data[index * 4 + 1], data[index * 4 + 2]);
+    return colors.some((color) => {
+      if (Math.hypot(lab.L - color.L, lab.a - color.a, lab.b - color.b) <= CONTAIN.same) return true;
+      if (chroma(color) < RULES.minChroma || lab.L < DARK.L) return false;
+      return chroma(lab) >= CONTAIN.toneChroma * chroma(color) && hueDistance(hue(lab), hue(color)) <= CONTAIN.toneHue;
+    });
+  };
+  const light = (index: number) => alpha[index] > 0 && lightness[index] >= line;
+  const reached = new Uint8Array(mask.length);
+  const queue: number[] = [];
+  const reach = (index: number) => {
+    reached[index] = 1;
+    if (light(index)) queue.push(index);
+  };
+  for (let index = 0; index < mask.length; index++) if (mask[index] && (forced[index] || alike(index))) reach(index);
+  while (queue.length > 0) {
+    const index = queue.pop()!;
+    const x = index % width;
+    const y = (index - x) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height) continue;
+        const next = index + dy * width + dx;
+        if (reached[next] || !mask[next]) continue;
+        if (dx !== 0 && dy !== 0 && !light(index + dx) && !light(index + dy * width)) continue;
+        reach(next);
+      }
+    }
+  }
+  return mask.map((value, index) => (value && !reached[index] && lightness[index] >= CONTAIN.clearL ? 0 : value));
 }
 
 /**
@@ -472,6 +573,7 @@ export function removePieces(
   points: readonly (readonly [number, number])[],
   width: number,
   height: number,
+  reach: number = SEED_REACH,
 ): { core: Uint8Array; removed: Uint8Array; missed: (readonly [number, number])[] } {
   const { labels } = components(core, width, height);
   const drop = new Set<number>();
@@ -480,12 +582,12 @@ export function removePieces(
     const { x, y } = seedPixel(point, width, height);
     let label = labels[y * width + x];
     let bestDistance = Infinity;
-    for (let dy = -SEED_REACH; dy <= SEED_REACH && label === 0; dy++) {
-      for (let dx = -SEED_REACH; dx <= SEED_REACH; dx++) {
+    for (let dy = -reach; dy <= reach && label === 0; dy++) {
+      for (let dx = -reach; dx <= reach; dx++) {
         const nx = x + dx;
         const ny = y + dy;
         const distance = dx * dx + dy * dy;
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height || distance > SEED_REACH * SEED_REACH || distance >= bestDistance) continue;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height || distance > reach * reach || distance >= bestDistance) continue;
         if (labels[ny * width + nx] !== 0) {
           bestDistance = distance;
           label = labels[ny * width + nx];
@@ -511,7 +613,7 @@ export function removePieces(
  * motas sueltas del borde entre dos colores), aunque estén rodeadas por otra zona: así no queda a la vista una mancha
  * del color que se pregunta.
  */
-export function coreMask(analysis: Analysis, chosen: readonly number[]): Uint8Array {
+export function coreMask(analysis: Analysis, chosen: readonly number[], tinySpots = false): Uint8Array {
   const { width, height, labels, valid, regions, validPixels } = analysis;
   const core = new Uint8Array(width * height);
   for (const region of chosen) {
@@ -521,9 +623,11 @@ export function coreMask(analysis: Analysis, chosen: readonly number[]): Uint8Ar
   const groups = new Set(chosen.map((region) => regions[region].group));
   let spots: Uint8Array = new Uint8Array(core.length);
   for (let index = 0; index < core.length; index++) if (valid[index] && groups.has(labels[index]) && !core[index]) spots[index] = 1;
-  spots = open(spots, width, height, 1);
+  // Con `tinySpots` (la entrada lo pide con `spots: true`) entran también las manchitas de pocos píxeles, sin la apertura.
+  if (!tinySpots) spots = open(spots, width, height, 1);
+  const minimum = tinySpots ? SEGMENT.minTinySpot : SEGMENT.minSpot * validPixels;
   const { labels: pieces, sizes } = components(spots, width, height);
-  for (let index = 0; index < core.length; index++) if (spots[index] && sizes[pieces[index]] >= SEGMENT.minSpot * validPixels) core[index] = 1;
+  for (let index = 0; index < core.length; index++) if (spots[index] && sizes[pieces[index]] >= minimum) core[index] = 1;
   return core;
 }
 

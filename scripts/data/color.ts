@@ -17,7 +17,7 @@ import { encodeMask } from './color/png.ts';
 import { contactSheet, detailSheet, type SheetItem } from './color/review.ts';
 import { evaluatePart, propose } from './color/rules.ts';
 import { colorPartFileSchema, colorSourceFileSchema, type ColorPart, type ColorSource } from './color/schemas.ts';
-import { analyze, type Analysis, type RgbaImage } from './color/segment.ts';
+import { analyze, dilate, type Analysis, type RgbaImage } from './color/segment.ts';
 
 export const ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -54,6 +54,77 @@ export async function loadImage(file: string): Promise<RgbaImage> {
   return { width: info.width, height: info.height, data: new Uint8Array(data.buffer, data.byteOffset, data.length) };
 }
 
+/** Cuánto se agranda el dibujo del usuario (`limit`), en píxeles: sus trazos son a mano alzada. */
+const LIMIT_GROW = 5;
+
+/** El dibujo del usuario de una parte (`limit: true`): 1 donde la parte puede estar, agrandado `LIMIT_GROW` píxeles. */
+export async function loadLimit(file: string): Promise<Uint8Array> {
+  const { data, info } = await sharp(file).resize(512, 512, { fit: 'fill' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const mask = new Uint8Array(info.width * info.height);
+  for (let index = 0; index < mask.length; index++) mask[index] = data[index] > 127 ? 1 : 0;
+  return dilate(mask, info.width, info.height, LIMIT_GROW);
+}
+
+/** Diferencia de gris entre dos capas de una marca (ver `loadMark`). */
+const MARK_LAYER_STEP = 20;
+
+/**
+ * Una marca del usuario (`add` o `remove`): 512 × 512, 0 donde no marcó y el número de capa donde sí. Sin agrandar: el parche
+ * que cubre la corrige. Cada pasada de correcciones puede ir en una capa propia del mismo archivo (gris 255 la primera, 235 la
+ * segunda, 215 la tercera...): las capas votan por separado (`votePatches`), así una marca nueva que toca una vieja no le
+ * cambia el voto. Un archivo de un solo gris 255 es una sola capa, como siempre.
+ */
+export async function loadMark(file: string): Promise<Uint8Array> {
+  const { data, info } = await sharp(file).resize(512, 512, { fit: 'fill' }).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const mask = new Uint8Array(info.width * info.height);
+  for (let index = 0; index < mask.length; index++) mask[index] = data[index] > 127 ? 1 + Math.round((255 - data[index]) / MARK_LAYER_STEP) : 0;
+  return mask;
+}
+
+/** Las marcas de una entrada (`add`, `remove`) y los archivos que faltan. */
+export async function loadMarks(
+  root: string,
+  franchise: string,
+  entry: { readonly id: string; readonly add?: true; readonly remove?: true },
+): Promise<{ add?: Uint8Array; remove?: Uint8Array; missing: string[] }> {
+  const folder = path.join(root, 'data', franchise, 'source', 'color-marks');
+  const missing: string[] = [];
+  const result: { add?: Uint8Array; remove?: Uint8Array; missing: string[] } = { missing };
+  for (const kind of ['add', 'remove'] as const) {
+    if (!entry[kind]) continue;
+    const file = path.join(folder, `${entry.id}-${kind}.png`);
+    if (existsSync(file)) result[kind] = await loadMark(file);
+    else missing.push(path.relative(root, file));
+  }
+  return result;
+}
+
+/** Formatos de la imagen propia del modo Color, en orden de preferencia. */
+const BASE_EXTENSIONS = ['svg', 'png', 'webp'] as const;
+
+/**
+ * Imagen propia del modo Color: `data/<franquicia>/source/color-base/<nombre>.<svg|png|webp>`, cuando la de la entidad no
+ * sirve para pintar (el humo de Torkoal tapa el cuerpo). El nombre es el id de la parte (una forma distinta, como las de
+ * Lycanroc) o, si no hay una para la parte, el de la entidad. Escribe su versión de 512 px en
+ * public/img/<franquicia>/color-base/ y devuelve esa ruta y la pública; `null` si no hay ninguna.
+ */
+export async function colorBaseImage(root: string, franchise: string, names: readonly string[]): Promise<{ file: string; url: string } | null> {
+  for (const name of names) {
+    for (const extension of BASE_EXTENSIONS) {
+      const source = path.join(root, 'data', franchise, 'source', 'color-base', `${name}.${extension}`);
+      if (!existsSync(source)) continue;
+      const file = path.join(root, 'public', 'img', franchise, 'color-base', `${name}-512.webp`);
+      const buffer = await sharp(source, { density: 300 })
+        .resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .webp({ quality: 90, alphaQuality: 100, effort: 4, smartSubsample: true })
+        .toBuffer();
+      await writeIfChanged(file, buffer);
+      return { file, url: `/img/${franchise}/color-base/${name}-512.webp` };
+    }
+  }
+  return null;
+}
+
 /** Escribe el archivo solo si cambió: una segunda corrida no toca nada. */
 async function writeIfChanged(file: string, data: Buffer | string): Promise<void> {
   const buffer = typeof data === 'string' ? Buffer.from(data) : data;
@@ -87,12 +158,12 @@ function analyzer() {
   const timings: number[] = [];
   return {
     timings,
-    async get(file: string, k?: number, hue?: number): Promise<Analysis> {
-      const key = `${file}|${k ?? ''}|${hue ?? ''}`;
+    async get(file: string, k?: number, hue?: number, fine?: boolean | 'strict'): Promise<Analysis> {
+      const key = `${file}|${k ?? ''}|${hue ?? ''}|${fine === 'strict' ? 's' : fine ? 'f' : ''}`;
       const cached = cache.get(key);
       if (cached) return cached;
       const start = performance.now();
-      const analysis = analyze(await loadImage(file), { k, hue });
+      const analysis = analyze(await loadImage(file), { k, hue, fine });
       timings.push(performance.now() - start);
       cache.set(key, analysis);
       return analysis;
@@ -213,13 +284,28 @@ export async function run(root: string, args: readonly string[], log: (line: str
   let largestMask = 0;
   for (const entry of source) {
     const entity = byId.get(entry.entity)!;
-    const file = imagePath(root, entity);
+    const base = await colorBaseImage(root, franchise, [entry.id, entity.id]);
+    const file = base?.file ?? imagePath(root, entity);
     if (file === null || !existsSync(file)) {
       failures.push(`${entry.id}: la entidad no tiene imagen de 512 px`);
       continue;
     }
-    const analysis = await images.get(file, entry.k, entry.hue);
-    const result = evaluatePart(analysis, entry.seeds, { excludeSkin: config.excludeSkin }, entry.exclude);
+    const analysis = await images.get(file, entry.k, entry.hue, entry.fine);
+    // Con más de una parte, una puede ser gris o pálida: la de color ya es otra de sus preguntas. Con el color fijado a mano
+    // (`answer`), la parte la eligió el usuario.
+    const allowGray = entry.answer !== undefined || entry.gray === true || source.filter((other) => other.entity === entry.entity).length > 1;
+    const limitFile = path.join(root, 'data', franchise, 'source', 'color-limit', `${entry.id}.png`);
+    if (entry.limit && !existsSync(limitFile)) {
+      failures.push(`${entry.id}: falta el dibujo ${path.relative(root, limitFile)}`);
+      continue;
+    }
+    const limit = entry.limit ? await loadLimit(limitFile) : undefined;
+    const marks = await loadMarks(root, franchise, entry);
+    if (marks.missing.length > 0) {
+      failures.push(`${entry.id}: faltan las marcas ${marks.missing.join(', ')}`);
+      continue;
+    }
+    const result = evaluatePart(analysis, entry.seeds, { excludeSkin: config.excludeSkin, allowGray, tinySpots: entry.spots, cut: entry.cut, fill: entry.fill, minLightness: entry.minLightness, maxLightness: entry.maxLightness, minChroma: entry.minChroma, maxChroma: entry.maxChroma, small: entry.small, open: entry.open, flood: entry.flood, erase: entry.erase, drop: entry.drop, peel: entry.peel, wand: entry.wand, minPiece: entry.minPiece, limit, add: marks.add, remove: marks.remove, exact: entry.exact, loose: entry.loose, tone: entry.tone, literal: entry.literal, keepMarks: entry.keepMarks, contain: entry.contain, lines: entry.lines, linesGrow: entry.linesGrow, tight: entry.tight, thinLines: entry.thinLines, keepOut: entry.keepOut }, entry.exclude);
     const problems = result.ok ? [] : [...result.problems];
     let maskBytes: Buffer | null = null;
     if (result.ok) {
@@ -234,8 +320,9 @@ export async function run(root: string, args: readonly string[], log: (line: str
         id: entry.id,
         entity: entry.entity,
         part: entry.part,
-        answer: result.answer,
+        answer: entry.answer ?? result.answer,
         mask: `/img/${franchise}/color/${entry.id}.png`,
+        ...(base ? { image: base.url } : {}),
         area: Math.round(result.area * 10000) / 10000,
       });
     }
