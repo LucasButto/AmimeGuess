@@ -16,7 +16,7 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SOURCE = path.join(ROOT, 'data', 'pokemon', 'source', 'balls', 'abrir');
 const OUTPUT = path.join(ROOT, 'public', 'theme', 'pokemon', 'balls', 'abrir');
 const CONTROL = path.join(ROOT, '.screenshots', 'ball-frames.png');
-const BALLS = ['poke', 'super', 'ultra', 'veloz', 'master'] as const;
+const BALLS = ['poke', 'super', 'ultra', 'veloz', 'master', 'ocaso'] as const;
 const FRAMES = 7;
 /** Alfa desde el que un píxel cuenta como parte de la bola; el resto (el halo del borde) se borra. */
 const SOLID = 128;

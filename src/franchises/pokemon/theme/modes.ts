@@ -11,8 +11,8 @@ export const MODE_LOOKS: Readonly<Record<string, { readonly ball: BallName }>> =
   "movimiento-insignia": { ball: "lujo" },
   "mayor-o-menor": { ball: "veloz" },
   moveset: { ball: "ocaso" },
-  // La Premier, blanca: la que queda libre, como un lienzo para pintar (sesión 36).
-  color: { ball: "premier" },
+  // La Ocaso, elegida por el usuario (sesión 37). Moveset también la usa, pero hoy está apagado.
+  color: { ball: "ocaso" },
 };
 
 /** La bola de un modo; uno nuevo sin entrada propia usa la Poké Ball. */

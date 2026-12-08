@@ -2,9 +2,9 @@ import type { BallName } from './BallImage';
 import styles from './BallOpen.module.scss';
 
 /** Las bolas que tienen tira de cuadros (`public/theme/pokemon/balls/abrir/<nombre>.webp`, ver `npm run design:balls`). */
-export type OpenBallName = 'poke' | 'super' | 'ultra' | 'veloz' | 'master';
+export type OpenBallName = 'poke' | 'super' | 'ultra' | 'veloz' | 'master' | 'ocaso';
 
-const OPEN_BALLS: ReadonlySet<string> = new Set<OpenBallName>(['poke', 'super', 'ultra', 'veloz', 'master']);
+const OPEN_BALLS: ReadonlySet<string> = new Set<OpenBallName>(['poke', 'super', 'ultra', 'veloz', 'master', 'ocaso']);
 
 export function hasOpenFrames(ball: BallName): ball is OpenBallName {
   return OPEN_BALLS.has(ball);
