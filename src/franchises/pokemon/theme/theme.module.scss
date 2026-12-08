@@ -367,10 +367,20 @@
   }
   [data-done][data-won='true'] [data-part='total'] { --frame-inner: var(--palette-grass-1); }
   [data-done][data-won='false'] [data-part='total'] { --frame-inner: var(--palette-red); }
-  // La meta, en amarillo con borde oscuro para que se vea también sobre la barra verde.
+  // La meta, en cian (ningún color de la barra de PS) con borde oscuro. Late: encima del tono claro, uno oscuro aparece y se va.
   [data-part='goal-mark'] {
-    background: var(--palette-yellow);
+    background: var(--palette-cyan);
     box-shadow: 0 0 0 0.0625rem var(--palette-frame);
+    @include bp.motion-ok {
+      background: color-mix(in srgb, var(--palette-cyan) 75%, var(--palette-white));
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--palette-cyan) 55%, var(--palette-frame));
+        animation: goal-pulse 900ms ease-in-out infinite alternate;
+      }
+    }
   }
   // En las tarjetas del resultado la línea es más fina, y su borde también.
   [data-part='card'] [data-part='compare-line'] { box-shadow: 0 0 0 1px var(--palette-frame); }
@@ -398,3 +408,7 @@
   }
 }
 
+@keyframes goal-pulse {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
