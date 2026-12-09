@@ -107,6 +107,9 @@
       "name": "Audino",
       "contact": "https://github.com/audinowho",
       "resourceIds": [
+        "portrait/0001/0001/Happy",
+        "portrait/0001/0001/Normal",
+        "portrait/0001/0001/Sad",
         "sprite/0001/0001/HitGround",
         "sprite/0001/0001/Idle",
         "sprite/0001/0001/Laying",
@@ -7526,9 +7529,6 @@
       "name": "CHUNSOFT",
       "contact": "https://www.spike-chunsoft.com/",
       "resourceIds": [
-        "portrait/0001/Happy",
-        "portrait/0001/Normal",
-        "portrait/0001/Sad",
         "portrait/0002/Normal",
         "portrait/0003/Normal",
         "portrait/0004/Happy",
@@ -9145,205 +9145,133 @@
   ],
   "resources": [
     {
-      "id": "portrait/0001/Happy",
+      "id": "portrait/0001/0001/Happy",
       "kind": "portrait",
       "source": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/Happy.png",
-        "sha256": "4314fd40a4eb4654cadbf2dca674cbb73e08a40980a3daca74ac10bb5cdc24cd",
-        "bytes": 1623
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/0001/Happy.png",
+        "sha256": "ac80838d5a6540ce5824f32312d815e06bfecd033395cf8e0d83cce3333e0662",
+        "bytes": 1701
       },
       "creditSource": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/credits.txt",
-        "sha256": "1035f39e8857b4c64dcaaf79b7cb7ae40a2886e7c8be076201fd12b99fecf467",
-        "bytes": 351
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/0001/credits.txt",
+        "sha256": "ec5eab35e498ed0bc3db3639161f5e92a004ef9df7508c216070e5e46826e063",
+        "bytes": 193
       },
       "outputs": [
         "/img/pokemon/pmd/0001/happy.png"
       ],
       "contributions": [
         {
-          "artistId": "CHUNSOFT",
-          "date": "2020-10-07 17:58:43.324438",
+          "artistId": "117780585635643396",
+          "date": "2024-07-04 17:33:45.841474",
           "status": "CUR",
-          "sourceLicense": "Unspecified",
+          "sourceLicense": "CC_BY-NC_4",
           "contributions": [
-            "Angry",
-            "Crying",
-            "Determined",
-            "Dizzy",
-            "Happy",
-            "Inspired",
-            "Joyous",
             "Normal",
-            "Pain",
             "Sad",
-            "Shouting",
-            "Sigh",
-            "Stunned",
-            "Surprised",
-            "Teary-Eyed",
-            "Worried"
-          ]
-        },
-        {
-          "artistId": "CHUNSOFT",
-          "date": "2022-02-03 17:34:25.591964",
-          "status": "CUR",
-          "sourceLicense": "Unspecified",
-          "contributions": [
-            "Angry",
-            "Crying",
-            "Determined",
-            "Dizzy",
-            "Happy",
-            "Inspired",
             "Joyous",
-            "Normal",
-            "Pain",
-            "Sad",
-            "Shouting",
-            "Sigh",
             "Special1",
-            "Stunned",
+            "Happy",
+            "Crying",
+            "Inspired",
+            "Sigh",
+            "Pain",
+            "Shouting",
             "Surprised",
+            "Stunned",
+            "Angry",
             "Teary-Eyed",
-            "Worried"
+            "Dizzy",
+            "Worried",
+            "Determined"
           ]
         }
       ]
     },
     {
-      "id": "portrait/0001/Normal",
+      "id": "portrait/0001/0001/Normal",
       "kind": "portrait",
       "source": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/Normal.png",
-        "sha256": "65fa5e2a0e655aff61e6b1bac0b4d8aab3d72496a7f0609761e3e9977ab8fa96",
-        "bytes": 1679
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/0001/Normal.png",
+        "sha256": "28092a928e71f423ed270eb4e7984b6bb39b5882a680e990c281bac0028ecdf9",
+        "bytes": 1816
       },
       "creditSource": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/credits.txt",
-        "sha256": "1035f39e8857b4c64dcaaf79b7cb7ae40a2886e7c8be076201fd12b99fecf467",
-        "bytes": 351
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/0001/credits.txt",
+        "sha256": "ec5eab35e498ed0bc3db3639161f5e92a004ef9df7508c216070e5e46826e063",
+        "bytes": 193
       },
       "outputs": [
         "/img/pokemon/pmd/0001/normal.png"
       ],
       "contributions": [
         {
-          "artistId": "CHUNSOFT",
-          "date": "2020-10-07 17:58:43.324438",
+          "artistId": "117780585635643396",
+          "date": "2024-07-04 17:33:45.841474",
           "status": "CUR",
-          "sourceLicense": "Unspecified",
+          "sourceLicense": "CC_BY-NC_4",
           "contributions": [
-            "Angry",
-            "Crying",
-            "Determined",
-            "Dizzy",
-            "Happy",
-            "Inspired",
-            "Joyous",
             "Normal",
-            "Pain",
             "Sad",
-            "Shouting",
-            "Sigh",
-            "Stunned",
-            "Surprised",
-            "Teary-Eyed",
-            "Worried"
-          ]
-        },
-        {
-          "artistId": "CHUNSOFT",
-          "date": "2022-02-03 17:34:25.591964",
-          "status": "CUR",
-          "sourceLicense": "Unspecified",
-          "contributions": [
-            "Angry",
-            "Crying",
-            "Determined",
-            "Dizzy",
-            "Happy",
-            "Inspired",
             "Joyous",
-            "Normal",
-            "Pain",
-            "Sad",
-            "Shouting",
-            "Sigh",
             "Special1",
-            "Stunned",
+            "Happy",
+            "Crying",
+            "Inspired",
+            "Sigh",
+            "Pain",
+            "Shouting",
             "Surprised",
+            "Stunned",
+            "Angry",
             "Teary-Eyed",
-            "Worried"
+            "Dizzy",
+            "Worried",
+            "Determined"
           ]
         }
       ]
     },
     {
-      "id": "portrait/0001/Sad",
+      "id": "portrait/0001/0001/Sad",
       "kind": "portrait",
       "source": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/Sad.png",
-        "sha256": "a5c7d3dc3896ca2540982ab747512493d88a133d6fd95dcf1f8e1cdf2aa3ac5c",
-        "bytes": 1535
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/0001/Sad.png",
+        "sha256": "226abe9b6e5002ce5be13f48c782d26a7a2e8332cd063a8030c4a71118427172",
+        "bytes": 1592
       },
       "creditSource": {
-        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/credits.txt",
-        "sha256": "1035f39e8857b4c64dcaaf79b7cb7ae40a2886e7c8be076201fd12b99fecf467",
-        "bytes": 351
+        "url": "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/a966728683def4f4df3c51ef7dea53e271dcfd7a/portrait/0001/0001/credits.txt",
+        "sha256": "ec5eab35e498ed0bc3db3639161f5e92a004ef9df7508c216070e5e46826e063",
+        "bytes": 193
       },
       "outputs": [
         "/img/pokemon/pmd/0001/sad.png"
       ],
       "contributions": [
         {
-          "artistId": "CHUNSOFT",
-          "date": "2020-10-07 17:58:43.324438",
+          "artistId": "117780585635643396",
+          "date": "2024-07-04 17:33:45.841474",
           "status": "CUR",
-          "sourceLicense": "Unspecified",
+          "sourceLicense": "CC_BY-NC_4",
           "contributions": [
-            "Angry",
-            "Crying",
-            "Determined",
-            "Dizzy",
-            "Happy",
-            "Inspired",
-            "Joyous",
             "Normal",
-            "Pain",
             "Sad",
-            "Shouting",
-            "Sigh",
-            "Stunned",
-            "Surprised",
-            "Teary-Eyed",
-            "Worried"
-          ]
-        },
-        {
-          "artistId": "CHUNSOFT",
-          "date": "2022-02-03 17:34:25.591964",
-          "status": "CUR",
-          "sourceLicense": "Unspecified",
-          "contributions": [
-            "Angry",
-            "Crying",
-            "Determined",
-            "Dizzy",
-            "Happy",
-            "Inspired",
             "Joyous",
-            "Normal",
-            "Pain",
-            "Sad",
-            "Shouting",
-            "Sigh",
             "Special1",
-            "Stunned",
+            "Happy",
+            "Crying",
+            "Inspired",
+            "Sigh",
+            "Pain",
+            "Shouting",
             "Surprised",
+            "Stunned",
+            "Angry",
             "Teary-Eyed",
-            "Worried"
+            "Dizzy",
+            "Worried",
+            "Determined"
           ]
         }
       ]
