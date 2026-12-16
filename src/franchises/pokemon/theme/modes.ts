@@ -13,6 +13,10 @@ export const MODE_LOOKS: Readonly<Record<string, { readonly ball: BallName }>> =
   moveset: { ball: "ocaso" },
   // La Ocaso, elegida por el usuario (sesión 37). Moveset también la usa, pero hoy está apagado.
   color: { ball: "ocaso" },
+  // Los tres modos de grupos, con las bolas que aportó el usuario (2026-12-15). La Lujo es la de Movimiento insignia, que hoy está apagado.
+  conexiones: { ball: "premier" },
+  impostor: { ball: "lujo" },
+  venn: { ball: "ente" },
 };
 
 /** La bola de un modo; uno nuevo sin entrada propia usa la Poké Ball. */

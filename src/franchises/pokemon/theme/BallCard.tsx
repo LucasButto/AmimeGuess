@@ -12,8 +12,8 @@ import { modeLook } from './modes';
 
 /**
  * Tarjeta de un modo como una bola de imagen (cada modo, la suya: ver `modes.ts`) con el
- * nombre debajo, en un recuadro escalonado. La bola está cerrada; al elegir el modo se abre cuadro a cuadro (`BallOpen`) mientras se cierran las barras de la salida. La Lujo
- * y la Ocaso, que no tienen tira de cuadros, quedan cerradas. Resuelta hoy: un destello corto
+ * nombre debajo, en un recuadro escalonado. La bola está cerrada; al elegir el modo se abre cuadro a cuadro (`BallOpen`) mientras se cierran las barras de la salida. Una bola sin tira
+ * de cuadros queda cerrada. Resuelta hoy: un destello corto
  * alrededor de la bola y una tilde, como un sello, en la esquina de arriba a la izquierda del nombre. Con el hover y el foco se balancea tres pasos. Es un único
  * enlace; su nombre accesible es "Modo: estado" (`label`).
  */
