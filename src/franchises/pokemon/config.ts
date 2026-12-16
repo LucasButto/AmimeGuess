@@ -155,7 +155,7 @@ export const pokemonConfig = {
       ] },
     },
     // Modo Color (SPEC "Modo Color", sesión 36): metas de fácil, normal y difícil y la `D` del puntaje (se calibran acá).
-    { slug: 'color', name: 'Color', engine: 'color-guess', colorGuess: { goals: [8, 8.5, 9], scale: 0.4 } },
+    { slug: 'color', name: 'Color', engine: 'color-guess', colorGuess: { goals: [7, 8, 9], scale: 0.4 } },
     // Los tres modos de grupos (SPEC "Grupos") juegan con data/pokemon/groups.json. Los niveles de los grupos van de 1 a 3:
     // Fácil usa los del 1; Normal, 1 y 2; Difícil, 2 y 3. Son las mismas tres dificultades en los tres modos.
     {
