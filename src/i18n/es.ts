@@ -9,6 +9,13 @@ const plural = (count: number, one: string, many: string) =>
 const decimal = (value: number) => value.toFixed(2).replace(".", ",");
 /** Una meta sin ceros de más: 8, 8,5. */
 const goalText = (value: number) => String(value).replace(".", ",");
+/**
+ * ¿La parte del modo Color va en plural ("las hojas", "la cara y la panza")? Lo es si empieza en plural o si suma otra con
+ * su artículo; "la gelatina del cuerpo y de los brazos" y "la piel de la cara, los brazos y las piernas" son una sola cosa.
+ */
+const isPluralPart = (part: string) =>
+  /^(los|las) /.test(part) ||
+  (!part.startsWith("la piel de ") && /(,| y) (el|la|los|las|un|una|dos|tres) /.test(part));
 
 export const es = {
   categoryBoard: {
@@ -1092,7 +1099,7 @@ export const es = {
   },
   // Modo Color (motor `color-guess`, SPEC "Modo Color").
   colorGuess: {
-    question: (part: string, name: string) => `¿De qué color es ${part} de ${name}?`,
+    question: (part: string, name: string) => `¿De qué color ${isPluralPart(part) ? "son" : "es"} ${part} de ${name}?`,
     round: (current: number, total: number) => `Ronda ${current} de ${total}`,
     difficulty: "Dificultad",
     levels: ["Fácil", "Normal", "Difícil"] as const,
