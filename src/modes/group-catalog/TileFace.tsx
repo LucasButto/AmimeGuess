@@ -30,15 +30,17 @@ interface TileFaceProps {
   sizes?: string;
   /** Otra imagen en lugar de la de la entidad (la forma que nombra un grupo de formas). */
   image?: string;
+  /** El nombre va debajo de la casilla, por fuera: la imagen usa todo su alto. */
+  captionOutside?: boolean;
 }
 
-/** Lo que muestra una casilla: la imagen y el nombre debajo, siempre. Sin imagen, solo el nombre. */
-export function TileFace({ entity, id, sizes = '(min-width: 48rem) 9rem, 24vw', image }: TileFaceProps) {
+/** Lo que muestra una casilla: la imagen y el nombre debajo (adentro o por fuera), siempre. Sin imagen, solo el nombre. */
+export function TileFace({ entity, id, sizes = '(min-width: 48rem) 9rem, 24vw', image, captionOutside }: TileFaceProps) {
   const name = entity?.name.es ?? id;
   const stem = image ?? entity?.image;
   if (!stem) return <span className={styles.name}>{name}</span>;
   return (
-    <span className={styles.face}>
+    <span className={styles.face} data-caption={captionOutside ? 'outside' : undefined}>
       <ContentImage className={styles.image} stem={stem} alt="" sizes={sizes} priority />
       <span className={styles.caption}>{softBreak(name)}</span>
     </span>

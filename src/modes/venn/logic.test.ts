@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkMarks, circlesOf, correctIn, place, progressOf, remove, restoreChecks, restorePlacement, type VennPuzzle } from './logic';
+import { checkMarks, circlesOf, correctIn, moveTile, moveToSlot, place, progressOf, readDraft, remove, restoreChecks, restorePlacement, swapTiles, type VennPuzzle } from './logic';
 
 const tiles = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const solution = Object.fromEntries(tiles.map((id, region) => [id, region]));
@@ -35,5 +35,33 @@ describe('comprobar', () => {
     expect(restorePlacement({ a: 2 }, ['c'], puzzle)).toEqual({ c: 2 });
     expect(restorePlacement('roto', ['c'], puzzle)).toEqual({ c: 2 });
     expect(restorePlacement({ a: 0, z: 1 }, [], puzzle)).toEqual({});
+  });
+});
+
+describe('orden de la bandeja', () => {
+  it('cambia dos de lugar y mete uno delante de otro o al final', () => {
+    expect(swapTiles(['a', 'b', 'c'], 'a', 'c')).toEqual(['c', 'b', 'a']);
+    expect(moveTile(['a', 'b', 'c'], 'c', 'a')).toEqual(['c', 'a', 'b']);
+    expect(moveTile(['a', 'b', 'c'], 'a', 'c')).toEqual(['b', 'a', 'c']);
+    expect(moveTile(['a', 'b', 'c'], 'a')).toEqual(['b', 'c', 'a']);
+  });
+
+  it('al soltar en un lugar, los demás de la bandeja se corren', () => {
+    // 'x' está en el diagrama: no se ve y no cuenta como lugar.
+    const order = ['a', 'x', 'b', 'c'];
+    const visible = ['a', 'b', 'c'];
+    expect(moveToSlot(order, visible, 'a', 1)).toEqual(['x', 'b', 'a', 'c']);
+    expect(moveToSlot(order, visible, 'a', 2)).toEqual(['x', 'b', 'c', 'a']);
+    expect(moveToSlot(order, visible, 'c', 0)).toEqual(['c', 'a', 'x', 'b']);
+    expect(moveToSlot(order, visible, 'x', 1)).toEqual(['a', 'x', 'b', 'c']);
+  });
+
+  it('restaura el orden guardado, y lee la partida guardada antes de que hubiera orden', () => {
+    const order = [...puzzle.tiles].reverse();
+    const placement = { [puzzle.tiles[0]]: 3 };
+    expect(readDraft({ placement, order }, puzzle)).toEqual({ placement, order });
+    expect(readDraft(placement, puzzle)).toEqual({ placement, order: puzzle.tiles });
+    expect(readDraft({ placement, order: order.slice(1) }, puzzle).order).toEqual(puzzle.tiles);
+    expect(readDraft(undefined, puzzle).order).toEqual(puzzle.tiles);
   });
 });

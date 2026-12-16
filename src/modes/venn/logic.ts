@@ -126,6 +126,37 @@ export function restorePlacement(draft: unknown, fixed: readonly string[], puzzl
   return fixed.reduce<Placement>((placement, id) => (placement[id] === puzzle.solution[id] ? placement : place(placement, id, puzzle.solution[id])), base);
 }
 
+// --- El orden de la bandeja ---------------------------------------------------------
+
+/**
+ * Lo guardado a medias: la disposición y el orden en que se acomodó la bandeja. El orden lista los ocho (los ubicados
+ * conservan su lugar para cuando vuelven). Antes se guardaba solo la disposición, y eso también se lee.
+ */
+export function readDraft(draft: unknown, puzzle: VennPuzzle): { readonly placement: unknown; readonly order: readonly string[] } {
+  const wrapped = typeof draft === 'object' && draft !== null && 'placement' in draft ? (draft as { placement: unknown; order?: unknown }) : null;
+  const order = wrapped?.order;
+  const complete = Array.isArray(order) && order.length === puzzle.tiles.length && puzzle.tiles.every((id) => order.includes(id));
+  return { placement: wrapped ? wrapped.placement : draft, order: complete ? (order as string[]) : puzzle.tiles };
+}
+
+/** Cambia de lugar a dos. */
+export function swapTiles(order: readonly string[], first: string, second: string): string[] {
+  return order.map((id) => (id === first ? second : id === second ? first : id));
+}
+
+/** Pone `id` justo antes de `before`, o al final si no se dice antes de quién. */
+export function moveTile(order: readonly string[], id: string, before?: string): string[] {
+  const rest = order.filter((other) => other !== id);
+  const at = before === undefined ? -1 : rest.indexOf(before);
+  rest.splice(at < 0 ? rest.length : at, 0, id);
+  return rest;
+}
+
+/** El orden en el que, entre los que se ven en la bandeja (`visible`), `id` queda en el lugar `slot` y el resto se corre. */
+export function moveToSlot(order: readonly string[], visible: readonly string[], id: string, slot: number): string[] {
+  return moveTile(order, id, visible.filter((other) => other !== id)[slot]);
+}
+
 /** Una línea por comprobación: un cuadrado por zona, verde si estaba bien. */
 export function checkMarks(checks: readonly Placement[], puzzle: VennPuzzle, marks: { correct: string; incorrect: string }): string[] {
   return checks.map((check) => puzzle.tiles.map((id) => (check[id] === puzzle.solution[id] ? marks.correct : marks.incorrect)).join(''));

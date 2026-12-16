@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
-/** Adónde se puede soltar: una zona del diagrama (0 a 7) o la bandeja. */
-export type DropTarget = number | 'tray';
+/** Adónde se puede soltar: una zona del diagrama (0 a 7), un lugar de la bandeja o la bandeja entera (cuando está vacía). */
+export type DropTarget = number | 'tray' | `slot:${number}`;
 
 export interface Dragging {
   readonly id: string;
@@ -25,12 +25,34 @@ interface Options {
 const THRESHOLD = 5;
 
 /**
- * Arrastrar con el mouse en el Venn: de la bandeja a una zona, de una zona a otra y de una zona a la bandeja. Solo mouse
+ * Si el punto está sobre la bandeja: el lugar de la grilla (desde 0) o, sin grilla, la bandeja entera. Se calcula con las
+ * medidas de la grilla y no con lo que hay bajo el cursor: las casillas que se deslizan no tienen que cambiar el destino.
+ */
+function trayTarget(id: string, x: number, y: number): DropTarget | null {
+  const tray = document.querySelector<HTMLElement>('[data-venn-tray]');
+  if (!tray) return null;
+  const box = tray.getBoundingClientRect();
+  const style = getComputedStyle(tray);
+  // El margen de abajo es donde van los nombres de la última fila.
+  if (x < box.left || x > box.right || y < box.top || y > box.bottom + (parseFloat(style.marginBottom) || 0)) return null;
+  const items = [...tray.querySelectorAll<HTMLElement>('[data-tray-item]')];
+  if (items.length === 0) return 'tray';
+  const columns = style.gridTemplateColumns.split(' ').length;
+  const column = Math.min(columns - 1, Math.max(0, Math.floor((x - box.left) / (items[0].offsetWidth + (parseFloat(style.columnGap) || 0)))));
+  const row = Math.max(0, Math.floor((y - box.top) / (items[0].offsetHeight + (parseFloat(style.rowGap) || 0))));
+  // El último lugar: el que ya ocupa si está en la bandeja, o uno nuevo al final si viene del diagrama.
+  const last = items.length - (items.some((item) => item.dataset.trayItem === id) ? 1 : 0);
+  return `slot:${Math.min(last, row * columns + column)}`;
+}
+
+/**
+ * Arrastrar con el mouse en el Venn: de la bandeja a una zona, de una zona a otra, de una zona a la bandeja y, dentro de la
+ * bandeja, para acomodarlos. Solo mouse
  * (`pointerType === 'mouse'`): con el dedo y con el teclado se sigue jugando tocando. Un clic sin mover no es un arrastre.
  * Escape, soltar afuera o perder el puntero devuelven lo agarrado a su lugar.
  *
- * Quien lo usa pone `grab(id, from)` en el `onPointerDown` de lo que se puede agarrar, marca los destinos con `data-zone` (0 a 7) y
- * `data-venn-tray`, dibuja `dragging` bajo el cursor con `ghostRef` y llama a `consumeClick()` al comienzo de cada `onClick`
+ * Quien lo usa pone `grab(id, from)` en el `onPointerDown` de lo que se puede agarrar, marca los destinos con `data-zone` (0 a 7),
+ * `data-venn-tray` y `data-tray-item` (el id de cada uno de la bandeja, hijos directos de la grilla), dibuja `dragging` bajo el cursor con `ghostRef` y llama a `consumeClick()` al comienzo de cada `onClick`
  * (el que sigue a soltar sobre el mismo elemento no cuenta).
  */
 export function useVennDrag({ enabled, accepts, onDrop }: Options) {
@@ -71,9 +93,8 @@ export function useVennDrag({ enabled, accepts, onDrop }: Options) {
       let target: DropTarget | null = null;
 
       const targetAt = (x: number, y: number): DropTarget | null => {
-        const element = document.elementFromPoint(x, y);
-        const zone = element?.closest<HTMLElement>('[data-zone]');
-        const found: DropTarget | null = zone?.dataset.zone !== undefined ? Number(zone.dataset.zone) : element?.closest('[data-venn-tray]') ? 'tray' : null;
+        const zone = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-zone]');
+        const found: DropTarget | null = zone?.dataset.zone !== undefined ? Number(zone.dataset.zone) : trayTarget(id, x, y);
         return found !== null && latest.current.accepts(id, found) ? found : null;
       };
       const onMove = (move: PointerEvent) => {

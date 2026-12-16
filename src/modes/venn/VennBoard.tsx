@@ -20,9 +20,10 @@ import boardStyles from '../group-catalog/Board.module.scss';
 import { Lives } from '../group-catalog/Lives';
 import { TileFace } from '../group-catalog/TileFace';
 import gridStyles from '../group-catalog/TileGrid.module.scss';
-import { checkMarks, circlesOf, correctIn, place, progressOf, REGIONS, remove, restoreChecks, restorePlacement, type Placement, type VennPuzzle } from './logic';
+import { checkMarks, circlesOf, correctIn, moveTile, moveToSlot, place, progressOf, readDraft, REGIONS, remove, restoreChecks, restorePlacement, swapTiles, type Placement, type VennPuzzle } from './logic';
 import { CIRCLE_SHAPES, VIEWBOX } from './geometry';
 import styles from './VennBoard.module.scss';
+import { useSlide } from './useSlide';
 import { useVennDrag, type DropTarget } from './useVennDrag';
 import { ZoneTip } from './ZoneTip';
 
@@ -39,7 +40,7 @@ interface VennBoardProps {
 
 /**
  * Una partida de Venn: se toca un elemento y después su zona, o con el mouse se lo arrastra (de la bandeja a una zona, de una
- * zona a otra y de una zona a la bandeja). Al comprobar, los que están bien quedan fijos y los demás vuelven a la bandeja.
+ * zona a otra, de una zona a la bandeja y dentro de la bandeja, para acomodarlos como se quiera). Al comprobar, los que están bien quedan fijos y los demás vuelven a la bandeja.
  * Con el dedo y con el teclado se juega tocando; al pasar el mouse por una zona, un cuadrito dice a qué grupos pertenece.
  */
 export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennBoardProps) {
@@ -49,12 +50,15 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
   const phone = useDockTarget() !== null;
   const { root: themeRoot } = useSkin();
   const diagramRef = useRef<HTMLDivElement>(null);
+  const trayRef = useRef<HTMLDivElement>(null);
   const total = puzzle.tiles.length;
 
   const [saved] = useState(() => readState(getLocalStorage(), session));
   const [checks, setChecks] = useState<readonly Placement[]>(() => restoreChecks(saved?.attempts, puzzle, maxChecks));
   const progress = useMemo(() => progressOf(checks, puzzle, maxChecks), [checks, puzzle, maxChecks]);
-  const [placement, setPlacement] = useState<Placement>(() => restorePlacement(saved?.draft, progress.fixed, puzzle));
+  const [draft] = useState(() => readDraft(saved?.draft, puzzle));
+  const [placement, setPlacement] = useState<Placement>(() => restorePlacement(draft.placement, progress.fixed, puzzle));
+  const [order, setOrder] = useState<readonly string[]>(draft.order);
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ kind: 'good' | 'bad'; text: string } | null>(null);
   const over = progress.over || surrendered;
@@ -65,7 +69,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
   const zoneName = (region: number) => copy.zone(circlesOf(region).map((index) => puzzle.circles[index].name));
   // Al terminar se ve la solución entera.
   const shown: Placement = over ? puzzle.solution : placement;
-  const tray = puzzle.tiles.filter((id) => shown[id] === undefined);
+  const tray = order.filter((id) => shown[id] === undefined);
 
   const reportOf = (next: readonly Placement[], fresh: boolean): FinishReport => {
     const { won, fixed } = progressOf(next, puzzle, maxChecks);
@@ -87,14 +91,21 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
     if (restored) onFinish(restored);
   }, [restored, onFinish]);
 
-  function save(nextChecks: readonly Placement[], nextPlacement: Placement) {
+  function save(nextChecks: readonly Placement[], nextPlacement: Placement, nextOrder: readonly string[]) {
     const next = progressOf(nextChecks, puzzle, maxChecks);
-    writeState(getLocalStorage(), session, { attempts: [...nextChecks], draft: nextPlacement, result: next.won ? 'won' : next.over ? 'lost' : 'playing' });
+    writeState(getLocalStorage(), session, { attempts: [...nextChecks], draft: { placement: nextPlacement, order: nextOrder }, result: next.won ? 'won' : next.over ? 'lost' : 'playing' });
   }
 
-  function update(next: Placement) {
+  function update(next: Placement, nextOrder: readonly string[] = order) {
     setPlacement(next);
-    save(checks, next);
+    setOrder(nextOrder);
+    save(checks, next, nextOrder);
+  }
+
+  // Poner uno en una zona. Si viene de la bandeja y la zona estaba ocupada, el que sale toma su lugar en la bandeja.
+  function put(id: string, region: number) {
+    const occupant = puzzle.tiles.find((other) => other !== id && placement[other] === region);
+    update(place(placement, id, region), occupant !== undefined && placement[id] === undefined ? swapTiles(order, id, occupant) : order);
   }
 
   function choose(id: string) {
@@ -110,6 +121,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
   const accepts = (id: string, target: DropTarget) => {
     if (over || progress.fixed.includes(id)) return false;
     if (target === 'tray') return placement[id] !== undefined;
+    if (typeof target === 'string') return true;
     if (placement[id] === target) return false;
     const occupant = puzzle.tiles.find((other) => placement[other] === target);
     return occupant === undefined || !progress.fixed.includes(occupant);
@@ -120,9 +132,17 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
     onDrop: (id, target) => {
       setSelected(null);
       setFeedback(null);
-      update(target === 'tray' ? remove(placement, id) : place(placement, id, target));
+      if (typeof target === 'number') return put(id, target);
+      // A la bandeja: queda en el lugar que se estaba viendo (o último, si estaba vacía) y sale del diagrama si estaba.
+      const nextOrder = target === 'tray' ? moveTile(order, id) : moveToSlot(order, tray, id, Number(target.slice('slot:'.length)));
+      update(placement[id] === undefined ? placement : remove(placement, id), nextOrder);
     },
   });
+  // Arrastrando sobre la bandeja se la ve como va a quedar: los demás se corren y dejan el lugar.
+  const slot = dragging && typeof dropOver === 'string' && dropOver.startsWith('slot:') ? Number(dropOver.slice('slot:'.length)) : null;
+  const trayView =
+    dragging && slot !== null ? moveToSlot(order, tray, dragging.id, slot).filter((id) => shown[id] === undefined || id === dragging.id) : tray;
+  useSlide(trayRef, dragging?.id);
   // Mientras se arrastra: el cursor de la mano cerrada en toda la página y sin seleccionar texto.
   useEffect(() => {
     if (!dragging) return;
@@ -139,7 +159,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
       return;
     }
     setFeedback(null);
-    update(place(placement, selected, region));
+    put(selected, region);
     setSelected(null);
   }
 
@@ -152,7 +172,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
     setChecks(next);
     setSelected(null);
     setPlacement(kept);
-    save(next, kept);
+    save(next, kept, order);
     play(state.won ? 'reveal' : 'miss');
     setFeedback(
       state.won
@@ -184,7 +204,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
                 onConfirm={() => {
                   setSelected(null);
                   setFeedback(null);
-                  surrender(checks, reportOf(checks, true), placement);
+                  surrender(checks, reportOf(checks, true), { placement, order });
                 }}
               />
             </div>
@@ -233,7 +253,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
                 onPointerDown={id !== undefined && !fixed ? grab(id, region) : undefined}
                 onClick={() => !consumeClick() && chooseZone(region)}
               >
-                {id !== undefined && <TileFace entity={byId.get(id)} id={id} sizes="(min-width: 48rem) 7rem, 18vw" />}
+                {id !== undefined && <TileFace entity={byId.get(id)} id={id} sizes="(min-width: 48rem) 7rem, 18vw" captionOutside />}
                 {id === undefined && region === 0 && <span className={styles.none}>{copy.none}</span>}
                 {state === 'wrong' && <span className={gridStyles.mark} aria-hidden="true">✕</span>}
               </button>
@@ -250,19 +270,20 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
       )}
 
       {!over && !ready && (
-        <div className={`${gridStyles.grid} ${styles.tray}`} role="group" aria-label={copy.tray} data-venn-tray="true" data-drop={dropOver === 'tray' || undefined}>
-          {tray.map((id) => (
+        <div ref={trayRef} className={`${gridStyles.grid} ${styles.tray}`} role="group" aria-label={copy.tray} data-venn-tray="true">
+          {trayView.map((id) => (
             <button
               key={id}
               type="button"
               className={gridStyles.tile}
               data-tile="true"
+              data-tray-item={id}
               data-lifted={dragging?.id === id || undefined}
               aria-pressed={selected === id}
               onPointerDown={grab(id, 'tray')}
               onClick={() => !consumeClick() && choose(id)}
             >
-              <TileFace entity={byId.get(id)} id={id} sizes="(min-width: 48rem) 7rem, 24vw" />
+              <TileFace entity={byId.get(id)} id={id} sizes="(min-width: 48rem) 7rem, 24vw" captionOutside />
             </button>
           ))}
         </div>
@@ -273,7 +294,7 @@ export function VennBoard({ session, puzzle, byId, maxChecks, levelName }: VennB
       )}
       {dragging && createPortal(
         <div ref={ghostRef} className={`${gridStyles.tile} ${styles.ghost}`} aria-hidden="true" style={{ '--ghost-w': `${dragging.width}px`, '--ghost-h': `${dragging.height}px` } as CSSProperties}>
-          <TileFace entity={lifted} id={dragging.id} sizes="(min-width: 48rem) 7rem, 24vw" />
+          <TileFace entity={lifted} id={dragging.id} sizes="(min-width: 48rem) 7rem, 24vw" captionOutside />
         </div>,
         themeRoot ?? document.body,
       )}

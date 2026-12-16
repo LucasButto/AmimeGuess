@@ -41,6 +41,22 @@
   text-wrap: balance;
 }
 
+// El nombre por fuera de la casilla: se ubica contra ella (el marco de píxeles se dibuja con `::before` y `::after`, así
+// que lo que sobresale no se recorta) y puede ser algo más ancho. Quien lo usa deja el lugar debajo.
+.face[data-caption='outside'] .caption {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: max-content;
+  max-inline-size: var(--tile-caption-max, 100%);
+  padding-inline: 0.125rem;
+  border-radius: t.$radius-sm;
+  background: t.token('surface-panel');
+  color: t.token('ink');
+  pointer-events: var(--tile-caption-events, auto);
+}
+
 // Sin imagen (no pasa con los Pokémon, pero el motor no lo sabe): solo el nombre. Nunca menos de 13 px.
 .name {
   max-inline-size: 100%;
