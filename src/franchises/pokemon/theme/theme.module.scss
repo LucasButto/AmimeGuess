@@ -86,7 +86,7 @@
   --button-lead: var(--palette-white);
   --button-lead-glow: var(--palette-yellow);
   --button-cursor-display: inline-block;
-  --button-disabled-outline: var(--px-half) dashed var(--palette-frame);
+  --button-disabled-outline: none;
   --icon-a-fill: var(--palette-red);
   --icon-a-ink: var(--palette-white);
   --icon-b-fill: var(--palette-gray);
@@ -255,6 +255,35 @@
   > div > div:first-child {
     border-radius: 5.2% / 3.8%;
     overflow: hidden;
+  }
+}
+
+// Modos de grupos (Conexiones, Impostor y Venn): los colores de los grupos, en el orden de los cuadrados que se comparten
+// (🟨🟩🟦🟪🟧), y las vidas como Poké Balls: se van quedando en sombra a medida que se gastan.
+.root {
+  --tone-1: var(--palette-yellow);
+  --tone-1-ink: var(--palette-frame);
+  --tone-2: var(--palette-grass-1);
+  --tone-2-ink: var(--palette-frame);
+  --tone-3: var(--palette-sky-1);
+  --tone-3-ink: var(--palette-frame);
+  --tone-4: var(--palette-violet);
+  --tone-4-ink: var(--palette-white);
+  --tone-5: var(--palette-dusk);
+  --tone-5-ink: var(--palette-frame);
+
+  [data-part='life'] {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 0;
+    border-radius: 0;
+    background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+
+    &[data-used='true'] {
+      background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+      filter: brightness(0);
+      opacity: 0.35;
+    }
   }
 }
 

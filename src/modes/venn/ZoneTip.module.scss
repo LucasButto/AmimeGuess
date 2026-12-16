@@ -1,0 +1,34 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// El cuadrito de la zona: un cuadro de diálogo chico del tema, fijo en la ventana (lo ubica el componente junto al cursor), por
+// encima de todo y sin tomar el mouse. Se ve recién cuando ya tiene su lugar.
+.tip {
+  @include m.pixel-frame($fill: t.token('surface-dialog'), $inner: t.token('frame-dialog-inner'), $radius: t.$radius-md);
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: t.$layer-tooltip;
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-1;
+  inline-size: max-content;
+  max-inline-size: min(20rem, calc(100vw - 2rem));
+  padding: calc(#{t.$space-2} + #{t.token('frame-width')} + #{t.token('frame-inner-width')}) calc(#{t.$space-3} + #{t.token('frame-width')} + #{t.token('frame-inner-width')});
+  font-family: t.font('body');
+  font-size: t.$font-size-sm;
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-tight;
+  text-align: start;
+  text-transform: none;
+  letter-spacing: var(--body-letter-spacing, normal);
+  color: t.token('ink');
+  box-shadow: t.token('shadow-pop');
+  pointer-events: none;
+  visibility: hidden;
+
+  &[data-placed='true'] { visibility: visible; }
+}
+
+.line {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,54 @@
+@use 'tokens' as t;
+
+// La separación entre letras es la del cuerpo de la piel (`--body-letter-spacing`, 1 px en Pokémon): los <button> no la heredan,
+// así que se pone a mano. Sin piel que la defina, la normal.
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+}
+
+// La imagen cede el alto al nombre: la casilla no cambia de tamaño al mostrar uno u otro.
+.image {
+  flex: 1 1 0;
+  min-block-size: 0;
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+
+// El nombre va en un renglón y, si no entra (un nombre de doce letras con su separación mide más que una casilla en el
+// teléfono), en dos: la imagen cede el lugar. Nunca se corta con puntos suspensivos ni se tapa.
+.caption {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  min-block-size: 1.1em;
+  font-size: var(--tile-caption-size, calc(max(0.75rem, #{t.fluid(0.75rem, 0.9375rem)}) * var(--font-scale, 1)));
+  line-height: 1.1;
+  letter-spacing: var(--body-letter-spacing, normal);
+  text-align: center;
+  overflow-wrap: anywhere;
+  // Parte los nombres largos por el guion suave que les pone `softBreak`.
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+// Sin imagen (no pasa con los Pokémon, pero el motor no lo sabe): solo el nombre. Nunca menos de 13 px.
+.name {
+  max-inline-size: 100%;
+  font-size: var(--tile-name-size, calc(max(0.8125rem, #{t.fluid(0.875rem, 1.125rem)}) * var(--font-scale, 1)));
+  font-weight: t.$font-weight-medium;
+  letter-spacing: var(--body-letter-spacing, normal);
+  line-height: t.$line-height-tight;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}

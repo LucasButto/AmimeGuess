@@ -1,0 +1,67 @@
+@use 'breakpoints' as bp;
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Reserva el alto de la explicación, así las casillas no saltan al revelar.
+.reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: t.$space-1;
+  min-block-size: 4.5rem;
+  text-align: center;
+}
+
+.reason {
+  line-height: t.$line-height-tight;
+  overflow-wrap: anywhere;
+}
+
+// El lugar del botón "Siguiente ronda" en escritorio.
+.next {
+  display: flex;
+  justify-content: center;
+  min-block-size: t.$touch-target;
+}
+
+// El repaso de las rondas al terminar: quién era el impostor y qué compartían los demás.
+.rounds {
+  display: grid;
+  gap: t.$space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp.min-width('md') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.round {
+  @include m.pixel-frame($inner: transparent, $inner-width: 0px, $clip: t.token('clip-chip'), $radius: t.$radius-md);
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: t.$space-3;
+  padding: calc(#{t.$space-1} + #{t.token('frame-width')}) calc(#{t.$space-3} + #{t.token('frame-width')});
+}
+
+.thumb {
+  block-size: 3rem;
+}
+
+.roundText {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  font-size: t.$font-size-sm;
+  line-height: t.$line-height-tight;
+  overflow-wrap: anywhere;
+}
+
+.roundMark {
+  font-weight: t.$font-weight-bold;
+  color: t.token('cell-incorrect');
+
+  [data-hit='true'] > & { color: t.token('cell-correct'); }
+}

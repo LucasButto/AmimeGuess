@@ -1,6 +1,7 @@
 import { isContentPublishable, publishableContents } from '../engine/filters';
 import type { Content, Entity } from '../engine/types';
 import type { ColorPart } from '../modes/color-guess/types';
+import type { CatalogGroup } from '../modes/group-catalog/types';
 
 export interface FranchiseData {
   /** Las entidades principales de la franquicia: lo que se adivina en el modo principal. */
@@ -17,6 +18,11 @@ export interface FranchiseData {
    * si esa entidad está entre las elegibles, así respeta las series y los interruptores sin campos propios.
    */
   colorParts?: readonly ColorPart[];
+  /**
+   * Los grupos de Conexiones, Impostor y Venn (data/<franquicia>/groups.json, SPEC "Grupos"). No tienen serie: con unas
+   * series activas vale el grupo que conserva miembros suficientes entre las entidades elegibles.
+   */
+  groups?: readonly CatalogGroup[];
 }
 
 // Los datos de cada franquicia se cargan con import dinámico, solo en sus
@@ -25,17 +31,19 @@ export interface FranchiseData {
 // Los JSON los genera y valida scripts/data/<franquicia> con los esquemas de Entity y Content.
 const loaders: Record<string, () => Promise<FranchiseData>> = {
   pokemon: async () => {
-    const [entities, contents, forms, colorParts] = await Promise.all([
+    const [entities, contents, forms, colorParts, groups] = await Promise.all([
       import('../../data/pokemon/entities.json'),
       import('../../data/pokemon/content.json'),
       import('../../data/pokemon/stat-forms.json'),
       import('../../data/pokemon/color.json'),
+      import('../../data/pokemon/groups.json'),
     ]);
     return {
       entities: entities.default as Entity[],
       contents: publishableContents(contents.default as Content[]),
       entitySets: { 'stat-builder': [...entities.default as Entity[], ...forms.default as Entity[]] },
       colorParts: colorParts.default as ColorPart[],
+      groups: groups.default as CatalogGroup[],
     };
   },
   'dragon-ball': async () => {
@@ -116,5 +124,7 @@ export function withoutFlagged(data: FranchiseData, flags: DataFlags): Franchise
       data.entitySets && Object.fromEntries(Object.entries(data.entitySets).map(([name, list]) => [name, list.filter((entity) => keep(entity.attrs))])),
     // Las partes de color siguen a su entidad: el pool solo toma las de entidades que quedaron.
     colorParts: data.colorParts,
+    // Los grupos también: solo cuentan los miembros que siguen entre las entidades.
+    groups: data.groups,
   };
 }

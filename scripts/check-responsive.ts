@@ -623,6 +623,24 @@ async function hasConnectionsGame(page: Page): Promise<boolean> {
   return (await page.locator(CONNECTIONS_GAME).count()) > 0;
 }
 
+/** Las casillas de los modos de grupos (y las zonas de Venn): miden 44 px o más, no se salen y no cortan su texto. Solo dentro del juego: los Pokémon del fondo también usan `data-zone`. */
+async function groupTilesLayout(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const tiles = [...document.querySelectorAll<HTMLElement>('[data-game="shell"] :is([data-tile], button[data-zone])')];
+    if (tiles.length === 0) return ['no hay casillas'];
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    return tiles.flatMap((tile) => {
+      const box = tile.getBoundingClientRect();
+      const name = tile.getAttribute('aria-label') ?? tile.querySelector('img')?.alt ?? tile.textContent ?? '';
+      return [
+        ...(Math.min(box.width, box.height) < 44 * rem - 0.5 ? [`${name}: mide ${Math.round(box.width)} × ${Math.round(box.height)} px`] : []),
+        ...(box.left < -0.5 || box.right > window.innerWidth + 0.5 ? [`${name}: se sale de la pantalla`] : []),
+        ...(tile.scrollWidth > tile.clientWidth + 1 || tile.scrollHeight > tile.clientHeight + 1 ? [`${name}: texto cortado`] : []),
+      ];
+    });
+  });
+}
+
 /**
  * La grilla de Conexiones: las casillas están en 4 columnas, caben en la pantalla, no cortan el texto, la
  * letra mide 11 px o más y ninguna palabra es más ancha que su casilla (si lo fuera, el nombre se partiría a
@@ -1152,6 +1170,11 @@ const ROUTES: RouteCheck[] = [
     check: async (page) => [...(await afterPicking(1)(page)), ...(await nextAction(page))],
   },
   { name: 'pokemon-estadisticas', path: '/pokemon/estadisticas', ready: GAME_READY, check: statsLayout },
+  // Modos de grupos (2026-12-15): Conexiones en 4 × 4 y 5 × 5 (imagen y nombre en cada casilla), Impostor y Venn.
+  { name: 'pokemon-conexiones', path: '/pokemon/conexiones', ready: GAME_READY, check: groupTilesLayout },
+  { name: 'pokemon-conexiones-5x5', path: '/pokemon/conexiones', ready: GAME_READY, storage: { 'md:v1:size:pokemon:conexiones': '5' }, check: groupTilesLayout },
+  { name: 'pokemon-impostor', path: '/pokemon/impostor', ready: GAME_READY, check: groupTilesLayout },
+  { name: 'pokemon-venn', path: '/pokemon/venn', ready: GAME_READY, check: groupTilesLayout },
   {
     name: 'pokemon-mayor-o-menor-estadisticas',
     path: '/pokemon/mayor-o-menor',

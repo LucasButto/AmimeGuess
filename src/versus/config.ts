@@ -29,8 +29,11 @@ export const VERSUS_ENGINES = [
 ] as const;
 export type VersusEngine = (typeof VERSUS_ENGINES)[number];
 
-/** Los motores del sitio que no entran a una sala: el modo Color queda afuera del versus por ahora (SPEC "Modo Color"). */
-export const NON_VERSUS_ENGINES = ['color-guess'] as const;
+/**
+ * Los motores del sitio que no entran a una sala por ahora: el modo Color (SPEC "Modo Color") y los de grupos de Pokémon
+ * (SPEC "Grupos": Conexiones, Impostor y Venn).
+ */
+export const NON_VERSUS_ENGINES = ['color-guess', 'group-puzzle', 'odd-one-out', 'venn'] as const;
 
 /** ¿Se puede jugar este motor en una sala? */
 export function isVersusEngine(engine: string): engine is VersusEngine {

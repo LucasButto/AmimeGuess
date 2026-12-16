@@ -1,0 +1,251 @@
+@use 'breakpoints' as bp;
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Los tres círculos usan los colores 3, 1 y 4 de los grupos (ver Band). Además del color, cada uno lleva su letra, en la
+// lista de arriba y en el dibujo.
+@mixin circle-color {
+  &[data-circle='0'] { --_circle: var(--tone-3, #{t.color('accent')}); --_circle-ink: var(--tone-3-ink, #{t.color('accent-contrast')}); }
+  &[data-circle='1'] { --_circle: var(--tone-1, #{t.color('partial')}); --_circle-ink: var(--tone-1-ink, #{t.color('on-result')}); }
+  &[data-circle='2'] { --_circle: var(--tone-4, #{t.color('miss')}); --_circle-ink: var(--tone-4-ink, #{t.color('on-result')}); }
+}
+
+// La lista y el dibujo. En el teléfono y la tablet, la caja de las categorías va arriba, compacta; desde `lg` queda a la izquierda,
+// centrada a lo alto del dibujo, y las dos piezas juntas quedan centradas en el tablero (el dibujo no se achica).
+.stage {
+  display: grid;
+  gap: t.$space-2;
+  justify-items: center;
+  min-inline-size: 0;
+
+  @include bp.min-width('lg') {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 32rem);
+    justify-content: center;
+    align-items: center;
+    gap: t.$space-6;
+  }
+}
+
+// Las tres categorías en una sola caja con marco: el color del círculo, su letra y el nombre entero (puede ocupar dos renglones).
+.categories {
+  @include m.pixel-frame($fill: t.token('surface-panel'), $width: var(--tile-edge, 0.1875rem), $inner: transparent, $inner-width: 0rem, $clip: t.token('clip-chip'), $radius: t.$radius-md);
+  display: grid;
+  gap: t.$space-1;
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  margin: 0;
+  padding: calc(var(--tile-edge, 0.1875rem) + #{t.$space-1}) calc(var(--tile-edge, 0.1875rem) + #{t.$space-2});
+  list-style: none;
+  font-size: t.$font-size-sm;
+
+  @include bp.min-width('lg') {
+    gap: t.$space-3;
+    max-inline-size: none;
+    padding: calc(var(--tile-edge, 0.1875rem) + #{t.$space-3});
+    font-size: t.$font-size-base;
+  }
+}
+
+.category {
+  @include circle-color;
+  display: flex;
+  align-items: center;
+  gap: t.$space-2;
+  min-inline-size: 0;
+}
+
+.categoryName {
+  min-inline-size: 0;
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-tight;
+  overflow-wrap: anywhere;
+}
+
+.letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  font-weight: t.$font-weight-bold;
+  line-height: 1;
+
+  @include bp.min-width('lg') { inline-size: 1.75rem; block-size: 1.75rem; }
+  border: 0.125rem solid t.token('ink');
+  border-radius: t.$radius-full;
+  background: var(--_circle);
+  color: var(--_circle-ink);
+}
+
+// El dibujo: las posiciones van en porcentajes de la caja (100 de ancho por 96 de alto, como el SVG).
+.diagram {
+  position: relative;
+  inline-size: min(100%, 32rem);
+  margin-inline: auto;
+  aspect-ratio: 100 / 96;
+}
+
+.circles {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.circle {
+  @include circle-color;
+  fill: var(--_circle);
+  fill-opacity: 0.35;
+  stroke: t.token('ink');
+  stroke-width: 0.9;
+}
+
+.corner {
+  @include circle-color;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 0.125rem solid t.token('ink');
+  border-radius: t.$radius-full;
+  background: var(--_circle);
+  color: var(--_circle-ink);
+  font-weight: t.$font-weight-bold;
+  line-height: 1;
+
+  &[data-circle='0'] { inset: 2% auto auto 8%; }
+  &[data-circle='1'] { inset: 2% 8% auto auto; }
+  &[data-circle='2'] { inset: auto 20% 5% auto; }
+}
+
+.zone {
+  --_x: 50%;
+  --_y: 50%;
+  position: absolute;
+  inset-block-start: var(--_y);
+  inset-inline-start: var(--_x);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  inline-size: 18%;
+  min-inline-size: t.$touch-target;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0.125rem;
+  translate: -50% -50%;
+  border: 0.125rem dashed t.token('ink');
+  border-radius: t.$radius-md;
+  background: color-mix(in srgb, #{t.token('surface-panel')} 55%, transparent);
+  font: inherit;
+  color: t.token('ink');
+  cursor: pointer;
+  --tile-name-size: max(0.75rem, #{t.fluid(0.75rem, 1rem)});
+  @include m.focus-ring;
+
+  &[data-filled='true'] {
+    border-style: solid;
+    background: t.token('surface-panel');
+  }
+
+  &[aria-pressed='true'] {
+    background: t.token('chip-on-fill');
+    outline: 0.125rem solid t.token('ink');
+  }
+
+  &[data-state='right'] {
+    border-color: t.token('cell-correct');
+    background: color-mix(in srgb, #{t.token('cell-correct')} 25%, #{t.token('surface-panel')});
+  }
+
+  &[data-state='wrong'] {
+    border-color: t.token('cell-incorrect');
+    background: color-mix(in srgb, #{t.token('cell-incorrect')} 20%, #{t.token('surface-panel')});
+  }
+
+  &:disabled { cursor: default; }
+
+  // Con el mouse, lo ubicado se agarra; al arrastrarlo, el lugar de donde sale queda tenue.
+  &[data-filled='true']:not(:disabled) { cursor: grab; }
+  &[data-lifted] { opacity: 0.4; }
+
+  &[data-zone='0'] { --_x: 10%; --_y: 89%; }
+  &[data-zone='1'] { --_x: 20%; --_y: 27%; }
+  &[data-zone='2'] { --_x: 80%; --_y: 27%; }
+  &[data-zone='3'] { --_x: 50%; --_y: 20%; }
+  &[data-zone='4'] { --_x: 50%; --_y: 82%; }
+  &[data-zone='5'] { --_x: 29%; --_y: 54%; }
+  &[data-zone='6'] { --_x: 71%; --_y: 54%; }
+  &[data-zone='7'] { --_x: 50%; --_y: 45%; }
+}
+
+// Con uno elegido, las zonas libres se marcan como destino.
+.diagram[data-choosing] .zone[data-filled='false'] {
+  border-style: solid;
+  background: color-mix(in srgb, #{t.token('chip-on-fill')} 60%, transparent);
+}
+
+// Arrastrando: la zona sobre la que se suelta (si ahí se puede) se marca como la elegida.
+.diagram[data-choosing] .zone[data-filled][data-drop] {
+  border-style: solid;
+  background: t.token('chip-on-fill');
+  outline: 0.125rem solid t.token('ink');
+}
+
+.none {
+  font-size: max(0.75rem, #{t.fluid(0.75rem, 1.125rem)});
+  letter-spacing: 0;
+  line-height: t.$line-height-tight;
+}
+
+.tray {
+  --cols: 4;
+  --board-max: 30rem;
+
+  > button { cursor: grab; }
+  > button[data-lifted] { opacity: 0.4; }
+  &[data-drop] { outline: 0.125rem dashed t.token('ink'); outline-offset: 0.25rem; }
+
+  @include bp.min-width('md') {
+    --cols: 8;
+    --board-max: 44rem;
+  }
+}
+
+// Con los ocho ubicados no hay bandeja: al arrastrar uno de una zona, este lugar recibe lo que se saca del diagrama.
+.trayDrop {
+  inline-size: min(100%, 30rem);
+  margin-inline: auto;
+  padding: t.$space-3;
+  border: 0.125rem dashed t.token('ink');
+  border-radius: t.$radius-md;
+  text-align: center;
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-tight;
+
+  &[data-drop] {
+    border-style: solid;
+    background: t.token('chip-on-fill');
+  }
+}
+
+// Lo que va bajo el cursor mientras se arrastra: la casilla, del tamaño de la que se agarró, sin tomar el mouse.
+.ghost {
+  --tile-name-size: max(0.75rem, #{t.fluid(0.75rem, 1rem)});
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: t.$layer-tooltip;
+  inline-size: var(--ghost-w);
+  block-size: var(--ghost-h);
+  translate: calc(var(--ghost-x, 0px) - 50%) calc(var(--ghost-y, 0px) - 50%);
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+// En el `body` mientras se arrastra: la mano cerrada en todos lados y sin seleccionar texto.
+.grabbing {
+  user-select: none;
+
+  &,
+  & * { cursor: grabbing !important; }
+}

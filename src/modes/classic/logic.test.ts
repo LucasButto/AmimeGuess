@@ -18,7 +18,7 @@ const columns: ClassicColumn[] = [
   { key: 'tipo1', label: 'Tipo 1', compare: 'exact' },
   { key: 'tipo2', label: 'Tipo 2', compare: 'exact' },
   { key: 'altura', label: 'Altura', compare: 'ordered', unit: 'm' },
-  { key: 'huevo', label: 'Grupo huevo', compare: 'set' },
+  { key: 'habilidades', label: 'Habilidades', compare: 'set' },
   { key: 'habitat', label: 'Hábitat', compare: 'exact', onlyForSeries: ['g1', 'g2', 'g3'] },
 ];
 
@@ -30,17 +30,17 @@ const entity = (id: string, attrs: Entity['attrs'], series = ['g1']): Entity => 
   attrs,
 });
 
-const bulbasaur = entity('bulbasaur', { tipo1: 'Planta', tipo2: 'Veneno', altura: 0.7, huevo: ['Monstruo', 'Planta'], habitat: 'Pradera' });
-const ivysaur = entity('ivysaur', { tipo1: 'Planta', tipo2: 'Veneno', altura: 1, huevo: ['Monstruo', 'Planta'], habitat: 'Pradera' });
-const charmander = entity('charmander', { tipo1: 'Fuego', tipo2: null, altura: 0.6, huevo: ['Monstruo', 'Dragón'], habitat: 'Montaña' });
-const squirtle = entity('squirtle', { tipo1: 'Agua', tipo2: null, altura: 0.5, huevo: ['Campo'], habitat: null });
+const bulbasaur = entity('bulbasaur', { tipo1: 'Planta', tipo2: 'Veneno', altura: 0.7, habilidades: ['Espesura', 'Clorofila'], habitat: 'Pradera' });
+const ivysaur = entity('ivysaur', { tipo1: 'Planta', tipo2: 'Veneno', altura: 1, habilidades: ['Espesura', 'Clorofila'], habitat: 'Pradera' });
+const charmander = entity('charmander', { tipo1: 'Fuego', tipo2: null, altura: 0.6, habilidades: ['Mar Llamas', 'Clorofila'], habitat: 'Montaña' });
+const squirtle = entity('squirtle', { tipo1: 'Agua', tipo2: null, altura: 0.5, habilidades: ['Torrente'], habitat: null });
 
 describe('visibleColumns', () => {
   const ids = (active: string[]) => visibleColumns(columns, active).map((column) => column.key);
 
   it('las columnas comunes se muestran siempre', () => {
-    expect(ids(['g1'])).toEqual(['tipo1', 'tipo2', 'altura', 'huevo', 'habitat']);
-    expect(ids(['g9'])).toEqual(['tipo1', 'tipo2', 'altura', 'huevo']);
+    expect(ids(['g1'])).toEqual(['tipo1', 'tipo2', 'altura', 'habilidades', 'habitat']);
+    expect(ids(['g9'])).toEqual(['tipo1', 'tipo2', 'altura', 'habilidades']);
   });
 
   it('una columna condicional aparece solo si todas las series activas están en su lista', () => {
@@ -71,7 +71,7 @@ describe('buildRow', () => {
   it('compara cada columna según su tipo', () => {
     // vs Ivysaur: altura distinta; el resto igual.
     expect(matches(bulbasaur, ivysaur)).toEqual(['exact', 'exact', 'none', 'exact', 'exact']);
-    // vs Charmander: tipos distintos, grupo huevo parcial (Monstruo en común).
+    // vs Charmander: tipos distintos, habilidades parcial (Clorofila en común).
     expect(matches(bulbasaur, charmander)).toEqual(['none', 'none', 'none', 'partial', 'none']);
   });
 
@@ -200,7 +200,7 @@ describe('shareGrid', () => {
   const build = (guess: Entity, answer: Entity) => buildRow(guess, answer, columns, ['g1']);
 
   it('un cuadrado de color por columna: verde, naranja o rojo', () => {
-    // bulbasaur vs charmander: tipo1 ✕, tipo2 ✕, altura ✕, huevo parcial, hábitat ✕
+    // bulbasaur vs charmander: tipo1 ✕, tipo2 ✕, altura ✕, habilidades parcial, hábitat ✕
     expect(shareGrid([build(bulbasaur, charmander)])).toEqual(['🟥🟥🟥🟧🟥']);
     expect(shareGrid([build(bulbasaur, bulbasaur)])).toEqual(['🟩🟩🟩🟩🟩']);
   });
@@ -402,7 +402,7 @@ describe('columnas con etiquetas (valueLabels)', () => {
 describe('rowSummary', () => {
   it('resume la fila: el nombre y, por columna, si coincide o hacia dónde está la respuesta', () => {
     const row = buildRow(charmander, bulbasaur, columns.slice(0, 4), ['g1']);
-    expect(rowSummary(row)).toBe('charmander: Tipo 1 incorrecto, Tipo 2 incorrecto, Altura mayor, Grupo huevo parcial.');
+    expect(rowSummary(row)).toBe('charmander: Tipo 1 incorrecto, Tipo 2 incorrecto, Altura mayor, Habilidades parcial.');
   });
 
   it('una fila que coincide en todo', () => {

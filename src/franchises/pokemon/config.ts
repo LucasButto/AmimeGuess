@@ -156,6 +156,34 @@ export const pokemonConfig = {
     },
     // Modo Color (SPEC "Modo Color", sesión 36): metas de fácil, normal y difícil y la `D` del puntaje (se calibran acá).
     { slug: 'color', name: 'Color', engine: 'color-guess', colorGuess: { goals: [8, 8.5, 9], scale: 0.4 } },
+    // Los tres modos de grupos (SPEC "Grupos") juegan con data/pokemon/groups.json. Los niveles de los grupos van de 1 a 3:
+    // Fácil usa los del 1; Normal, 1 y 2; Difícil, 2 y 3. Son las mismas tres dificultades en los tres modos.
+    {
+      slug: 'conexiones',
+      name: 'Conexiones',
+      engine: 'group-puzzle',
+      // Fácil sin cruces; Normal y Difícil con Pokémon que encajan en dos grupos, pero siempre con una sola solución.
+      groupPuzzle: {
+        difficulties: [
+          { levels: [1], crossings: false, hints: 0 },
+          { levels: [1, 2], crossings: true, hints: 1 },
+          { levels: [2, 3], crossings: true, hints: 2 },
+        ],
+      },
+    },
+    {
+      slug: 'impostor',
+      name: 'Impostor',
+      engine: 'odd-one-out',
+      oddOneOut: {
+        difficulties: [
+          { levels: [1], disguised: false },
+          { levels: [1, 2], disguised: true },
+          { levels: [2, 3], disguised: true },
+        ],
+      },
+    },
+    { slug: 'venn', name: 'Venn', engine: 'venn', venn: { difficulties: [{ levels: [1] }, { levels: [1, 2] }, { levels: [2, 3] }] } },
   ],
   // Retro de Game Boy Advance (sesión 15): paleta corta y plana, panel crema con tinta oscura, marcos negros
   // y rojo de Poké Ball. La piel (theme/) la usa a través de los tokens y de las variables --palette-*.
@@ -214,6 +242,11 @@ export const pokemonConfig = {
       { text: 'night', background: 'cyan', kind: 'text', where: 'Pantalla de la Pokédex encendida (hover y foco)' },
       { text: 'ink', background: 'cyan', kind: 'text', where: 'Chip de filtro prendido' },
       { text: 'red-bright', background: 'frame', kind: 'ui', where: 'Bola coral contra su contorno' },
+      { text: 'frame', background: 'yellow', kind: 'text', where: 'Grupo amarillo de Conexiones y círculo B de Venn' },
+      { text: 'frame', background: 'grass-1', kind: 'text', where: 'Grupo verde de Conexiones' },
+      { text: 'frame', background: 'sky-1', kind: 'text', where: 'Grupo celeste de Conexiones y círculo A de Venn' },
+      { text: 'white', background: 'violet', kind: 'text', where: 'Grupo violeta de Conexiones y círculo C de Venn' },
+      { text: 'frame', background: 'dusk', kind: 'text', where: 'Grupo naranja de Conexiones en 5 × 5' },
       { text: 'frame', background: 'dawn', kind: 'ui', where: 'Marcos sobre el cielo del amanecer' },
       { text: 'frame', background: 'dusk', kind: 'ui', where: 'Marcos sobre el cielo del atardecer' },
     ],

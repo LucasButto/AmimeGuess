@@ -13,6 +13,9 @@ import type { TimelineConfig } from '../modes/timeline/types';
 import type { StatBuilderConfig } from '../modes/stat-builder/types';
 import type { CategoryBoardConfig } from '../modes/category-board/types';
 import type { ColorGuessConfig } from '../modes/color-guess/types';
+import type { GroupPuzzleConfig } from '../modes/group-puzzle/types';
+import type { OddOneOutConfig } from '../modes/odd-one-out/types';
+import type { VennConfig } from '../modes/venn/types';
 
 /** Los motores de juego (SPEC 3.2). Ninguno contiene lógica de una franquicia. */
 export type EngineId =
@@ -26,7 +29,10 @@ export type EngineId =
   | 'quiz'
   | 'stat-builder'
   | 'category-board'
-  | 'color-guess';
+  | 'color-guess'
+  | 'group-puzzle'
+  | 'odd-one-out'
+  | 'venn';
 
 /** Los íconos de modo del versus (recortados por `scripts/versus/extract-mode-icons.py`). */
 export type VersusModeIcon =
@@ -52,6 +58,12 @@ export interface ModeConfig {
   readonly statBuilder?: StatBuilderConfig;
   /** Metas y escala del puntaje, solo para los modos con motor `color-guess`. */
   readonly colorGuess?: ColorGuessConfig;
+  /** Dificultades de Conexiones, solo para los modos con motor `group-puzzle`. */
+  readonly groupPuzzle?: GroupPuzzleConfig;
+  /** Dificultades de Impostor, solo para los modos con motor `odd-one-out`. */
+  readonly oddOneOut?: OddOneOutConfig;
+  /** Dificultades de Venn, solo para los modos con motor `venn`. */
+  readonly venn?: VennConfig;
   /** Límite base editable en data/mode.json; los filtros ajustan los modos de adivinar. */
   readonly try?: number;
   /** Segmento de URL: /<franquicia>/<slug>. Estable, nunca se reutiliza. */

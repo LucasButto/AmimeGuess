@@ -38,6 +38,9 @@ import { TimelineGame } from "@/modes/timeline/TimelineGame";
 import { StatBuilderGame } from "@/modes/stat-builder/StatBuilderGame";
 import { CategoryBoardGame } from "@/modes/category-board/CategoryBoardGame";
 import { ColorGuessGame } from "@/modes/color-guess/ColorGuessGame";
+import { PuzzleGame } from "@/modes/group-puzzle/PuzzleGame";
+import { OddGame } from "@/modes/odd-one-out/OddGame";
+import { VennGame } from "@/modes/venn/VennGame";
 import { RouletteCandidates } from "@/modes/stat-builder/RoulettePreview";
 import styles from "./ModeGame.module.scss";
 
@@ -236,6 +239,9 @@ function ModeEngine({ franchise, mode, modes, playable }: ModeGameProps) {
     if (mode.engine === 'category-board' && mode.categoryBoard) return <CategoryBoardGame franchise={franchise} mode={mode} modes={modes} config={mode.categoryBoard} entities={entities} />;
     if (mode.engine === 'stat-builder' && mode.statBuilder) return <StatBuilderGame franchise={franchise} mode={mode} modes={modes} config={mode.statBuilder} entities={entities} />;
     if (mode.engine === 'color-guess' && mode.colorGuess) return <ColorGuessGame franchise={franchise} mode={mode} modes={modes} config={mode.colorGuess} entities={entities} parts={data.colorParts ?? []} />;
+    if (mode.engine === 'group-puzzle' && mode.groupPuzzle) return <PuzzleGame franchise={franchise} mode={mode} modes={modes} config={mode.groupPuzzle} entities={entities} groups={data.groups ?? []} />;
+    if (mode.engine === 'odd-one-out' && mode.oddOneOut) return <OddGame franchise={franchise} mode={mode} modes={modes} config={mode.oddOneOut} entities={entities} groups={data.groups ?? []} />;
+    if (mode.engine === 'venn' && mode.venn) return <VennGame franchise={franchise} mode={mode} modes={modes} config={mode.venn} entities={entities} groups={data.groups ?? []} />;
 
     if (imageReveal) {
       return (

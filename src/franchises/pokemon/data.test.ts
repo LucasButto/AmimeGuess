@@ -313,11 +313,14 @@ describe('selector de Pokémon y Clásico', () => {
     }
   });
 
-  it('el Clásico tiene la columna Inicial (y ya no Grupo huevo), y todas sus columnas existen en los datos', () => {
+  it('los grupos huevo ya no se guardan: ninguna pantalla los usa', () => {
+    for (const entity of entities) expect('gruposHuevo' in entity.attrs, entity.id).toBe(false);
+  });
+
+  it('el Clásico tiene la columna Inicial, y todas sus columnas existen en los datos', () => {
     const columns = modes.find((mode) => mode.slug === 'clasico')?.classic?.columns ?? [];
     const keys = columns.map((column) => column.key);
     expect(keys).toContain('inicial');
-    expect(keys).not.toContain('gruposHuevo');
     for (const key of keys) expect(entities.every((entity) => key in entity.attrs), key).toBe(true);
     expect(columns.find((column) => column.key === 'inicial')?.compare).toBe('exact');
   });

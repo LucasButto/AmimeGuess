@@ -1,0 +1,44 @@
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+.root {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$space-1 t.$space-2;
+}
+
+.marks {
+  display: inline-flex;
+  gap: t.$space-1;
+}
+
+.mark {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: t.token('rule-width') solid t.token('ink-muted');
+  border-radius: t.$radius-full;
+  background: t.token('ink-muted');
+
+  &[data-used='true'] {
+    background: transparent;
+  }
+}
+
+// En el teléfono las marcas alcanzan: el texto queda para los lectores de pantalla.
+.label {
+  @include m.app-shell {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @include m.app-shell-desktop {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+}

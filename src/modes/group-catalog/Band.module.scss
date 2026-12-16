@@ -1,0 +1,89 @@
+@use 'breakpoints' as bp;
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Los cinco colores de los grupos. Por defecto salen de los del tema; una piel los cambia con `--tone-N` y `--tone-N-ink`.
+// El color nunca va solo: cada banda dice de qué habla y cómo se llama.
+//
+// La banda es un elemento de la grilla del tablero y una subgrilla de sus columnas: cada integrante cae en la columna de su
+// casilla. Por eso no lleva relleno a los costados (correría las columnas): el relleno lo lleva cada integrante, igual que la casilla.
+.band {
+  --_fill: #{t.token('surface-panel')};
+  --_ink: #{t.token('ink')};
+  @include m.pixel-frame($fill: var(--_fill), $width: var(--tile-edge, 0.1875rem), $inner: transparent, $inner-width: 0px, $clip: t.token('clip-chip'), $radius: t.$radius-md);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 0.125rem;
+  min-block-size: 0;
+  padding-block: calc(var(--tile-edge, 0.1875rem) + 0.125rem);
+  padding-inline: 0;
+  text-align: center;
+  color: var(--_ink);
+
+  &[data-tone='1'] { --_fill: var(--tone-1, #{t.color('partial')}); --_ink: var(--tone-1-ink, #{t.color('on-result')}); }
+  &[data-tone='2'] { --_fill: var(--tone-2, #{t.color('match')}); --_ink: var(--tone-2-ink, #{t.color('on-result')}); }
+  &[data-tone='3'] { --_fill: var(--tone-3, #{t.color('accent')}); --_ink: var(--tone-3-ink, #{t.color('accent-contrast')}); }
+  &[data-tone='4'] { --_fill: var(--tone-4, #{t.color('text-muted')}); --_ink: var(--tone-4-ink, #{t.color('surface')}); }
+  &[data-tone='5'] { --_fill: var(--tone-5, #{t.color('miss')}); --_ink: var(--tone-5-ink, #{t.color('on-result')}); }
+
+  // Los que no se encontraron: mismo color, un poco apagado.
+  &[data-missed] { filter: saturate(0.6); }
+}
+
+// Categoría y grupo en un solo renglón ("Rareza · Legendarios"). En el teléfono, solo el grupo: la categoría queda para
+// los lectores de pantalla.
+.title {
+  grid-column: 1 / -1;
+  padding-inline: calc(var(--tile-edge, 0.1875rem) + 0.25rem);
+  font-size: var(--tile-caption-size, calc(max(0.75rem, #{t.fluid(0.75rem, 0.9375rem)}) * var(--font-scale, 1)));
+  line-height: 1.1;
+  letter-spacing: var(--body-letter-spacing, normal);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: t.$font-weight-bold;
+}
+
+.category,
+.separator {
+  // Por debajo de `sm`, oculto a la vista pero no a los lectores de pantalla.
+  position: absolute;
+  inline-size: 0.0625rem;
+  block-size: 0.0625rem;
+  margin: -0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+
+  @include bp.min-width('sm') {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+// Los integrantes: una subgrilla de la banda (que a su vez lo es de la grilla del tablero).
+.members {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding-inline: calc(var(--tile-edge, 0.1875rem) + var(--tile-pad, 0.125rem));
+}

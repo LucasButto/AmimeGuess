@@ -1,0 +1,87 @@
+@use 'breakpoints' as bp;
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// Lo que comparten los tableros de los modos de grupos: la cabecera con el estado, los avisos y las acciones.
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-3;
+  min-inline-size: 0;
+}
+
+.header {
+  display: flex;
+  &:empty { display: none; }
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$space-2 t.$space-4;
+}
+
+.instructions {
+  line-height: t.$line-height-tight;
+  font-weight: t.$font-weight-bold;
+}
+
+// En el teléfono el tablero tiene que entrar sin bajar: la consigna queda en "Cómo se juega".
+.wideOnly {
+  @include m.app-shell { display: none; }
+  @include m.app-shell-desktop { display: block; }
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: t.$space-1 t.$space-4;
+  font-size: t.$font-size-sm;
+  font-weight: t.$font-weight-medium;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: t.$space-2 t.$space-3;
+}
+
+// Reserva su renglón: el aviso no mueve el tablero al aparecer.
+.feedback {
+  min-block-size: 1.5em;
+  font-weight: t.$font-weight-bold;
+  line-height: t.$line-height-tight;
+  text-align: center;
+
+  &[data-kind='good'] { color: t.token('cell-correct'); }
+  &[data-kind='bad'] { color: t.token('cell-incorrect'); }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: t.$space-2;
+}
+
+.sectionTitle {
+  inline-size: min(100%, 44rem);
+  margin-inline: auto;
+  font-size: t.$font-size-base;
+  font-weight: t.$font-weight-bold;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-2;
+}
+
+// Las opciones de la partida (arriba del juego; en el teléfono, en la hoja "Configurar partida").
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-3;
+}

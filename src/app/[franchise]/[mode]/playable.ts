@@ -19,7 +19,10 @@ export function isPlayable(franchise: FranchiseConfig, mode: ModeConfig): boolea
     (mode.engine === 'quiz' && mode.quiz !== undefined) ||
     (mode.engine === 'stat-builder' && mode.statBuilder !== undefined) ||
     (mode.engine === 'category-board' && mode.categoryBoard !== undefined) ||
-    (mode.engine === 'color-guess' && mode.colorGuess !== undefined);
+    (mode.engine === 'color-guess' && mode.colorGuess !== undefined) ||
+    (mode.engine === 'group-puzzle' && mode.groupPuzzle !== undefined) ||
+    (mode.engine === 'odd-one-out' && mode.oddOneOut !== undefined) ||
+    (mode.engine === 'venn' && mode.venn !== undefined);
   return configured && hasFranchiseData(franchise.slug);
 }
 

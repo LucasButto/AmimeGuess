@@ -1,0 +1,155 @@
+@use 'breakpoints' as bp;
+@use 'mixins' as m;
+@use 'tokens' as t;
+
+// La grilla de casillas de los modos de grupos. `--cols` la define cada tablero (4, 5 o 3). Las casillas son cuadradas y
+// el tablero no pasa del alto de la ventana, así en una notebook se ve entero.
+.grid {
+  --tile-gap: #{t.$space-1};
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: var(--tile-gap);
+  inline-size: min(100%, var(--board-max, 36rem));
+  margin-inline: auto;
+
+  @include bp.min-width('sm') {
+    --tile-gap: #{t.$space-2};
+  }
+
+  &[data-cols='3'] { --cols: 3; --board-max: 30rem; }
+  &[data-cols='4'] { --cols: 4; --board-max: 34rem; }
+  &[data-cols='5'] { --cols: 5; --board-max: 38rem; --tile-name-size: calc(max(0.8125rem, #{t.fluid(0.8125rem, 1rem)}) * var(--font-scale, 1)); }
+}
+
+// El tablero de Conexiones: las casillas y los grupos resueltos son filas de la MISMA grilla, y todas miden lo mismo (el ancho
+// de una columna por `--tile-ratio`). Así un grupo resuelto ocupa exactamente el lugar de una fila y el tablero no cambia de
+// alto al adivinar ni al perder. La caja es un contenedor para medir una columna con `cqi`.
+.frame {
+  --tile-gap: #{t.$space-1};
+  --tile-ratio: 1;
+  container-type: inline-size;
+  inline-size: min(100%, var(--board-max, 36rem));
+  margin-inline: auto;
+
+  // Teléfono: el nombre va en una letra algo menor y con menos relleno (a 360 px una casilla mide 71 px). Los nombres que aun
+  // así no entran (los de once o doce letras) pasan a dos renglones, nunca se cortan.
+  --tile-caption-size: calc(0.65rem * var(--font-scale, 1));
+  --tile-pad: 0.0625rem;
+  --tile-ring: 0.125rem;
+
+  @include bp.min-width('sm') {
+    --tile-gap: #{t.$space-2};
+    --tile-caption-size: calc(max(0.75rem, #{t.fluid(0.75rem, 0.9375rem)}) * var(--font-scale, 1));
+    --tile-pad: 0.125rem;
+    --tile-ring: 0.25rem;
+  }
+
+  &[data-cols='4'] {
+    --cols: 4;
+    --board-max: 34rem;
+    // En el teléfono las casillas son un poco más altas que anchas: entra el nombre (a veces en dos renglones).
+    --tile-ratio: 1.1;
+
+    @include bp.min-width('sm') { --tile-ratio: 1; }
+  }
+
+  &[data-cols='5'] {
+    --cols: 5;
+    --board-max: 38rem;
+    --tile-ratio: 1.3;
+    --tile-name-size: max(0.8125rem, #{t.fluid(0.8125rem, 1rem)});
+    // A 360 px una casilla de 5 × 5 mide 56 px: con letra de 11 px entran los nombres de hasta ocho letras en un renglón.
+    --tile-caption-size: calc(0.55rem * var(--font-scale, 1));
+
+    @include bp.min-width('sm') {
+      --tile-ratio: 1;
+      --tile-caption-size: calc(max(0.75rem, #{t.fluid(0.75rem, 0.9375rem)}) * var(--font-scale, 1));
+    }
+  }
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  grid-auto-rows: calc((100cqi - (var(--cols, 4) - 1) * var(--tile-gap)) / var(--cols, 4) * var(--tile-ratio));
+  gap: var(--tile-gap);
+
+  // La fila la fija la grilla: la casilla la llena, sin su proporción cuadrada.
+  .tile {
+    aspect-ratio: auto;
+    block-size: 100%;
+    padding: calc(var(--tile-edge, 0.1875rem) + var(--tile-pad));
+  }
+}
+
+.tile {
+  --_fill: #{t.token('surface-panel')};
+  --_edge: #{t.token('frame-color')};
+  --_ring: transparent;
+  @include m.pixel-frame($fill: var(--_fill), $outer: var(--_edge), $width: var(--tile-edge, 0.1875rem), $inner: var(--_ring), $inner-width: var(--tile-ring, 0.25rem), $clip: t.token('clip-chip'), $radius: t.$radius-md);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: calc(var(--tile-edge, 0.1875rem) + 0.125rem);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: t.token('ink');
+  cursor: pointer;
+  @include m.press;
+  @include m.focus-ring;
+
+  // Elegida: fondo teñido y un anillo de tinta fino (el borde ya es negro: con el anillo ancho se juntaban 8 píxeles de negro).
+  &[aria-pressed='true'] {
+    --_fill: #{t.token('chip-on-fill')};
+    --_ring: #{t.token('ink')};
+    --tile-ring: 0.125rem;
+  }
+
+  &[data-state='right'] {
+    --_fill: color-mix(in srgb, #{t.token('cell-correct')} 30%, #{t.token('surface-panel')});
+    --_ring: #{t.token('cell-correct')};
+  }
+
+  &[data-state='wrong'] {
+    --_fill: color-mix(in srgb, #{t.token('cell-incorrect')} 25%, #{t.token('surface-panel')});
+    --_ring: #{t.token('cell-incorrect')};
+  }
+
+  &:disabled {
+    cursor: default;
+    color: t.token('ink');
+    opacity: 1;
+  }
+
+  @for $tone from 1 through 5 {
+    &[data-hint='#{$tone}'] { --_ring: var(--tone-#{$tone}, #{t.color('accent')}); }
+  }
+  // Elegida y con pista a la vez: manda el anillo de elegida; el número de la pista sigue a la vista.
+  &[aria-pressed='true'][data-hint] { --_ring: #{t.token('ink')}; }
+}
+
+.mark {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: t.$font-weight-bold;
+  line-height: 1;
+  color: t.token('ink');
+}
+
+// El número de la pista: en la otra esquina, sobre una chapa clara para que se lea encima de la imagen.
+.hint {
+  inset-inline: 0.375rem auto;
+  background: t.token('surface-panel');
+  outline: t.token('rule-width') solid t.token('ink');
+}

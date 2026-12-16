@@ -56,6 +56,24 @@
         "try": 1
       },
       {
+        "slug": "conexiones",
+        "name": "Conexiones",
+        "status": true,
+        "try": 4
+      },
+      {
+        "slug": "impostor",
+        "name": "Impostor",
+        "status": true,
+        "try": 3
+      },
+      {
+        "slug": "venn",
+        "name": "Venn",
+        "status": true,
+        "try": 3
+      },
+      {
         "slug": "estadisticas",
         "name": "Estadísticas",
         "status": true,
