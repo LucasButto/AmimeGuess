@@ -61,10 +61,7 @@ export function OddGame({ franchise, mode, modes, config, entities, groups }: Pr
         <>
           <p>{copy.help.goal(ROUNDS)}</p>
           <p>{copy.help.lives(lives)}</p>
-          <p>{copy.help.reveal}</p>
-          <p>{copy.help.disguise}</p>
           <p>{es.groupModes.levelsHelp}</p>
-          <p>{es.groupModes.doubtfulHelp}</p>
         </>
       }
       beforeGame={() => (

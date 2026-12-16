@@ -66,12 +66,10 @@ export function PuzzleGame({ franchise, mode, modes, config, entities, groups }:
       help={
         <>
           <p>{copy.help.goal}</p>
-          <p>{copy.help.result}</p>
           <p>{copy.help.mistakes(mistakes)}</p>
           <p>{copy.help.crossings}</p>
           <p>{copy.help.hints}</p>
           <p>{es.groupModes.levelsHelp}</p>
-          <p>{es.groupModes.doubtfulHelp}</p>
         </>
       }
       beforeGame={() => (

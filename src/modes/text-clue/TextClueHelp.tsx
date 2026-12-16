@@ -9,7 +9,7 @@ interface TextClueHelpProps {
   config: TextClueConfig;
 }
 
-/** Lo que el motor de texto aporta al "Cómo se juega": la meta y las pistas que se desbloquean, sacadas de su config. */
+/** Lo que el motor de texto aporta al "Cómo se juega": las pistas que se desbloquean, sacadas de su config. */
 export function TextClueHelp({ config }: TextClueHelpProps) {
   const limit = useContext(ActiveAttemptLimit);
   const lines = limit === undefined ? config.lines : fitHints(config.lines, limit);
@@ -17,12 +17,9 @@ export function TextClueHelp({ config }: TextClueHelpProps) {
 
   return (
     <div className={styles.root}>
-      <p>{es.textClue.help.goal}</p>
-
       {unlockable.length > 0 && (
         <section>
           <h3 className={styles.title}>{es.textClue.help.hintsTitle}</h3>
-          <p>{es.textClue.help.hintsIntro}</p>
           <ul className={styles.hints}>
             {unlockable.map((line) => (
               <li key={line.label}>{es.textClue.help.hint(line.label, line.after)}</li>

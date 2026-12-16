@@ -57,7 +57,7 @@ export function QuizGame({ franchise, mode, modes, config, entities, contents }:
       minimumPool={MINIMUM_POOL}
       poolSize={poolSize}
       yesterday={yesterday}
-      help={<QuizHelp config={config} />}
+      help={<QuizHelp />}
     >
       {(session) => <QuizSession session={session} config={config} entities={entities} contents={contents} options={options} />}
     </GameShell>

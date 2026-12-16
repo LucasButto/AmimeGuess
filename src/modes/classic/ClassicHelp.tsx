@@ -10,7 +10,7 @@ interface ClassicHelpProps {
   config: ClassicConfig;
 }
 
-/** Lo que el Clásico aporta al "Cómo se juega": la meta, la leyenda de colores y las pistas de su config. */
+/** Lo que el Clásico aporta al "Cómo se juega": la leyenda de colores y las pistas de su config. */
 export function ClassicHelp({ config }: ClassicHelpProps) {
   const limit = useContext(ActiveAttemptLimit);
   const hints = limit === undefined ? config.hints : fitHints(config.hints, limit);
@@ -25,8 +25,6 @@ export function ClassicHelp({ config }: ClassicHelpProps) {
 
   return (
     <div className={styles.root}>
-      <p>{es.classic.help.goal}</p>
-
       <section>
         <h3 className={styles.title}>{es.classic.help.colorsTitle}</h3>
         <ul className={styles.legend}>
@@ -47,7 +45,6 @@ export function ClassicHelp({ config }: ClassicHelpProps) {
       {config.hints.length > 0 && (
         <section>
           <h3 className={styles.title}>{es.classic.help.hintsTitle}</h3>
-          <p>{es.classic.help.hintsIntro}</p>
           <ul className={styles.hints}>
             {hints.map((hint) => (
               <li key={hint.label}>{es.classic.help.hint(hint.label, hint.after)}</li>

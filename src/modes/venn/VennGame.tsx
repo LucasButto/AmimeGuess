@@ -57,7 +57,6 @@ export function VennGame({ franchise, mode, modes, config, entities, groups }: P
           <p>{copy.help.play}</p>
           <p>{copy.help.check(checks)}</p>
           <p>{es.groupModes.levelsHelp}</p>
-          <p>{es.groupModes.doubtfulHelp}</p>
         </>
       }
       beforeGame={() => (

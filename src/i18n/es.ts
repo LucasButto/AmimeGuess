@@ -52,19 +52,18 @@ export const es = {
       help: "Acepta cualquier personaje. Se puede ocupar una sola vez en cada tablero.",
     },
     help: [
-      "Completá las ocho categorías con los personajes que te toquen. El comodín es opcional: ganás aunque quede libre. Un personaje puede corresponder a varias categorías, pero solo puede ocupar una casilla.",
-      "Detené la ruleta, elegí una casilla libre y pasá al siguiente personaje. Las colocaciones son definitivas y no se repiten personajes dentro del tablero.",
-      "El comodín acepta cualquier personaje una sola vez. Si elegís una categoría incorrecta, podés volver a elegir. Solo perdés el intento cuando no queda ninguna casilla que acepte al personaje.",
-      "Tenés cinco intentos en Fácil, cuatro en Normal y tres en Difícil. Cada intento empieza un tablero nuevo.",
-      "Los filtros se respetan: algunas categorías cambian según las series activas.",
-      "No todos los tableros tienen solución. La proporción se ajusta a la dificultad y a los filtros, así que conviene pensar bien qué casillas reservar.",
+      "Completá las ocho categorías con los personajes que salgan. Cada uno ocupa una sola casilla, aunque encaje en varias.",
+      "Detené la ruleta y elegí una casilla. No se puede cambiar después.",
+      "El comodín acepta a cualquiera, una sola vez, y no hace falta usarlo. Elegir mal no cuesta nada: perdés el intento solo si el personaje no entra en ninguna casilla libre.",
+      "Tenés cinco intentos en Fácil, cuatro en Normal y tres en Difícil, cada uno con un tablero nuevo.",
+      "No todos los tableros tienen solución: pensá bien qué casillas reservar.",
     ],
     noted: (name: string, note: string) => `${name} (${note})`,
     memberNotes: { "edo-tensei": "Edo Tensei" } as Readonly<Record<string, string>>,
     edoTenseiAntagonist:
       "Actuó como antagonista en algún arco, aunque después haya cambiado de bando. Incluye a los revividos con Edo Tensei en la Cuarta Guerra Ninja, salvo los cuatro Hokage.",
     reassignHelp:
-      "Podés mover al personaje actual a otra casilla compatible hasta pasar al siguiente. Ganás en cuanto completás las ocho categorías.",
+      "Detené la ruleta y elegí una casilla. Podés cambiar de casilla hasta pasar al siguiente.",
     categories: {
       hokage: {
         label: "Kages",
@@ -160,37 +159,35 @@ export const es = {
   },
   modeHelp: {
     pokemon: {
-      clasico:
-        "Adiviná el Pokémon comparando sus tipos, generación y otros datos.",
+      clasico: "Adiviná el Pokémon comparando sus datos.",
       silueta: "Adiviná el Pokémon por su sombra ampliada.",
       descripcion:
-        "Leé la descripción de la Pokédex y adiviná de qué Pokémon habla.",
+        "Adiviná el Pokémon por su texto de la Pokédex.",
       carta: "Adiviná el Pokémon que aparece en la carta borrosa.",
       "movimiento-insignia":
         "Adiviná qué Pokémon aprende el movimiento mostrado. Se acepta cualquiera de su línea evolutiva que lo aprenda.",
       "mayor-o-menor":
-        "Elegí el Pokémon con el valor más alto en la medida indicada.",
+        "Elegí el Pokémon con el valor más alto.",
       moveset:
         "Adiviná el Pokémon que puede aprender los movimientos de la lista.",
       estadisticas: "Elegí seis estadísticas para superar la meta de puntos.",
-      color: "Buscale el color a una parte de tres Pokémon con tono, saturación y brillo.",
+      color: "Adiviná el color de una parte de tres Pokémon.",
+      conexiones: "Agrupá a los Pokémon que tienen algo en común.",
+      impostor: "Encontrá al Pokémon que no pertenece al grupo.",
+      venn: "Ubicá a cada Pokémon en su zona de los tres círculos.",
     },
     "dragon-ball": {
-      casillas:
-        "Ubicá cada personaje en una categoría y completá el tablero con un comodín.",
+      casillas: "Completá el tablero ubicando personajes.",
       clasico: "Adiviná el personaje comparando sus datos.",
       silueta: "Adiviná el personaje por su sombra ampliada.",
       frase: "Adiviná qué personaje dijo la frase.",
-      quiz: "Contestá preguntas rebuscadas sobre Dragon Ball eligiendo al personaje correcto entre 12 opciones.",
+      quiz: "Una pregunta rebuscada: ¿qué personaje es?",
       tecnica: "Mirá la técnica y adiviná qué personaje la usa.",
-      "linea-de-tiempo":
-        "Ordená los sucesos de Dragon Ball según cuándo ocurren en la historia.",
-      conexiones:
-        "Agrupá a los personajes que comparten una raza, una organización u otra característica.",
+      "linea-de-tiempo": "Ordená los sucesos de Dragon Ball.",
+      conexiones: "Agrupá a los personajes que tienen algo en común.",
     },
     naruto: {
-      casillas:
-        "Ubicá cada personaje en una categoría y completá el tablero con un comodín.",
+      casillas: "Completá el tablero ubicando personajes.",
       clasico: "Adiviná el personaje comparando sus datos.",
       silueta: "Adiviná el personaje por su sombra.",
       frase: "Adiviná qué personaje dijo la frase.",
@@ -199,10 +196,8 @@ export const es = {
       ojo: "Adiviná a quién pertenece el ojo de la imagen.",
       equipo: "Mirá los miembros del equipo y adiviná quién falta.",
       emoji: "Interpretá los emojis y elegí el personaje que representan.",
-      "linea-de-tiempo":
-        "Ordená los sucesos de Naruto según cuándo ocurren en la historia.",
-      conexiones:
-        "Agrupá a los personajes que comparten un clan, una aldea u otra característica.",
+      "linea-de-tiempo": "Ordená los sucesos de Naruto.",
+      conexiones: "Agrupá a los personajes que tienen algo en común.",
     },
     yugioh: {
       duelista: "Adiviná el duelista comparando sus datos.",
@@ -275,10 +270,9 @@ export const es = {
     result: (score: number, target: number) =>
       `Tu combinación sumó ${score} puntos. La meta era superar ${target}.`,
     help: [
-      "Armá un Pokémon con seis estadísticas: una de cada Pokémon que te toque. Buscá sumar la mayor cantidad de puntos.",
-      "Tocá la ruleta para detenerla. Elegí una estadística sin ver su valor; después de elegir, se muestran los valores de ese Pokémon. Cada estadística se puede elegir una sola vez.",
-      "Tocá para pasar al siguiente Pokémon cuando quieras. Después de la sexta elección, podés mirar sus valores y tocar «Ver resultado» para sumar los seis que elegiste.",
-      "Para ganar tenés que superar 500 puntos en Fácil, 550 en Normal o 600 en Difícil. Igualar la meta no alcanza. Si no la superás y te quedan intentos, probá otra combinación de seis.",
+      "Armá un Pokémon tomando una estadística de cada uno de los seis que te toquen, sin repetir ninguna.",
+      "Detené la ruleta y elegí a ciegas: los valores se ven después.",
+      "La suma tiene que superar 500 en Fácil, 550 en Normal o 600 en Difícil. Si te quedan intentos, podés volver a probar.",
     ],
   },
   noTrack: {
@@ -870,20 +864,16 @@ export const es = {
       `en ${remaining} ${plural(remaining, "intento", "intentos")}`,
     hintUnlocked: (labels: string) => `Pista desbloqueada: ${labels}`,
     help: {
-      goal: "Elegí un nombre y compará sus datos con los de la respuesta. Usá los colores y las flechas para decidir tu próximo intento.",
       colorsTitle: "Qué significa cada color",
-      exact: "Verde: el valor coincide con el de la respuesta.",
-      partial:
-        "Naranja: coincide en parte, por ejemplo comparten uno de dos valores.",
+      exact: "Verde: coincide.",
+      partial: "Naranja: coincide en parte (por ejemplo, uno de dos valores).",
       none: "Rojo: no coincide.",
-      arrows: "↑: buscá un valor más alto. ↓: buscá uno más bajo.",
-      hintsTitle: "Pistas",
-      hintsIntro: "Cuando fallás varias veces se desbloquean pistas:",
+      arrows: "La flecha indica si la respuesta es más alta o más baja.",
+      hintsTitle: "Pistas extra",
       hint: (label: string, after: number) =>
-        `${label}: a los ${after} ${plural(after, "intento fallido", "intentos fallidos")}.`,
+        after === 1 ? `${label}: al primer fallo.` : `${label}: a los ${after} fallos.`,
       columnsNote: "Algunas columnas solo aparecen con ciertas series activas.",
-      hiddenNote:
-        "Si el valor de una columna pertenece a una serie que apagaste, se ve como — y no se compara.",
+      hiddenNote: "Un — es un dato de una serie que apagaste: no se compara.",
     },
   },
   // Clips de contenido (ContentVideo): el botón para quien pidió menos movimiento o cuyo navegador no los arranca solo.
@@ -915,23 +905,9 @@ export const es = {
     colorsSwitch: "Mostrar colores",
     colorsHint: "Apagado, la imagen se ve en grises hasta que aciertes.",
     help: {
-      goal: {
-        silhouette:
-          "Adiviná la respuesta del día a partir de su silueta. Buscá un nombre y seleccionalo.",
-        blur: "Adiviná la respuesta del día a partir de una imagen desenfocada. Buscá un nombre y seleccionalo.",
-        zoom: "Adiviná la respuesta del día a partir de un detalle ampliado de su imagen. Buscá un nombre y seleccionalo.",
-        "zoom-silhouette":
-          "Adiviná la respuesta del día a partir de un detalle ampliado de su silueta. Buscá un nombre y seleccionalo.",
-      },
       stepsTitle: "Pistas",
-      steps:
-        "Cada fallo deja ver un poco más de la imagen si activaste «Revelar con cada intento». Si acertás, se muestra completa. Si agotás los intentos, perdés.",
-      difficultyTitle: "Dificultad",
-      difficulty:
-        'Podés apagar "Revelar con cada intento" para que la imagen no cambie hasta que aciertes, y "Mostrar colores" para verla en grises. Tus elecciones se recuerdan en este dispositivo.',
-      // Con una silueta no hay colores que mostrar.
-      difficultyNoColors:
-        'Podés apagar "Revelar con cada intento" para que la imagen no cambie hasta que aciertes. Tu elección se recuerda en este dispositivo.',
+      steps: "Con cada fallo se ve un poco más de la imagen. Podés desactivarlo con «Revelar con cada intento».",
+      colors: "Si apagás «Mostrar colores», la ves en grises hasta acertar.",
     },
   },
   textClue: {
@@ -948,11 +924,9 @@ export const es = {
     empty: "Todavía no hiciste ningún intento.",
     wrongAttempt: (name: string) => `${name} no es.`,
     help: {
-      goal: "Adiviná la respuesta del día a partir de la pista. Buscá un nombre y seleccionalo antes de quedarte sin intentos.",
-      hintsTitle: "Pistas",
-      hintsIntro: "Cuando fallás varias veces se desbloquean más pistas:",
+      hintsTitle: "Pistas extra",
       hint: (label: string, after: number) =>
-        `${label}: a los ${after} ${plural(after, "intento fallido", "intentos fallidos")}.`,
+        after === 1 ? `${label}: al primer fallo.` : `${label}: a los ${after} fallos.`,
     },
   },
   higherLower: {
@@ -988,14 +962,11 @@ export const es = {
     ) =>
       `Tenía el mayor valor ${winner} (${winnerValue}), frente a ${loser} (${loserValue}).`,
     help: {
-      goal: "Elegí cuál de los dos tiene el valor mayor. Después de elegir se muestran ambos valores. Tocá «Siguiente» para continuar. Si fallás, termina la partida.",
+      goal: "Ganás el reto diario con 10 aciertos; al primer fallo termina la partida.",
       goalWithMistakes: (total: number) =>
-        `Elegí cuál de los dos tiene el valor mayor. Cada acierto suma un punto; la partida termina cuando acumulás ${total} fallos.`,
-      sequence:
-        "Ganás el reto diario con 10 aciertos. En modo infinito podés seguir hasta agotar los fallos permitidos e intentar superar tu récord. Nunca hay empates entre las dos opciones.",
-      metricsTitle: "Qué se compara",
-      metricsIntro:
-        "«Del día» elige qué comparar. Si hay varias medidas, podés elegir otra y jugar una partida distinta:",
+        `Ganás el reto diario con 10 aciertos; con ${total} fallos termina la partida.`,
+      infinite: "En modo infinito podés seguir para superar tu récord.",
+      metrics: "En «Qué comparar» podés elegir otra medida; «Del día» es la misma para todos.",
     },
   },
   revealList: {
@@ -1013,9 +984,7 @@ export const es = {
     wrongAttempt: (name: string, revealed: boolean) =>
       revealed ? `${name} no es. Se reveló una pista más.` : `${name} no es.`,
     help: {
-      goal: "Adiviná la respuesta del día con las pistas. Buscá un nombre y seleccionalo antes de quedarte sin intentos.",
-      reveal:
-        "Al empezar ves una sola pista; cada intento fallido revela una más.",
+      reveal: "Empezás con una sola pista; cada fallo revela otra.",
     },
   },
   timeline: {
@@ -1049,15 +1018,11 @@ export const es = {
       `${name} necesita ${needed} sucesos y con estos filtros hay ${available}.`,
     orderHelpTopic: "orden de los sucesos",
     help: {
-      goal: (count: number) =>
-        `Ordená ${count} sucesos del más antiguo (arriba) al más reciente (abajo).`,
-      goalLevels: (counts: readonly number[]) =>
-        `Ordená los sucesos del más antiguo (arriba) al más reciente (abajo). Elegí la dificultad: ${counts.join(", ")} sucesos. Cada dificultad tiene su propia partida.`,
-      attemptsLevels: (attempts: readonly number[]) =>
-        `Tenés ${attempts.join(", ")} intentos según la dificultad. Tocá «Confirmar orden» para comprobarlo. Si está mal, cambiá el orden y probá de nuevo; no se indica qué posiciones acertaste.`,
-      move: "Mové los sucesos con las flechas de subir y bajar, o arrastralos desde las rayitas de la izquierda.",
-      attempts: (total: number) =>
-        `Tenés ${total} intentos. Al confirmar solo te decimos si el orden es correcto; no cuáles están bien.`,
+      goal: "Van del más antiguo (arriba) al más reciente (abajo). Movelos con las flechas o arrastralos desde las rayitas.",
+      attemptsLevels: (counts: readonly number[], attempts: readonly number[]) =>
+        `Cada dificultad es una partida distinta: ${counts.slice(0, -1).join(", ")} o ${counts.at(-1)} sucesos, con ${attempts.slice(0, -1).join(", ")} o ${attempts.at(-1)} intentos.`,
+      attempts: (total: number) => `Tenés ${total} intentos.`,
+      feedback: "Al confirmar el orden no se indica qué posiciones acertaste.",
     },
   },
   connections: {
@@ -1092,14 +1057,10 @@ export const es = {
         ? names.join("")
         : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`,
     help: {
-      goal: "Hay 16 elementos que forman 4 grupos de 4. Tocá 4 que creas que van juntos y enviá.",
-      result:
-        "Si acertás, el grupo se revela con su nombre. Si tres de los cuatro son de un mismo grupo, te avisamos que estás cerca.",
+      goal: "Son 4 grupos de 4 y cada elemento va en uno solo. Elegí 4 y enviá; si tres son del mismo grupo, te avisamos.",
       mistakes: (total: number) =>
-        `Podés equivocarte ${total} ${plural(total, "vez", "veces")}. Repetir una combinación que ya probaste no cuenta como error.`,
-      unique: "En este tablero, cada elemento pertenece a un solo grupo.",
-      colors:
-        "Cada grupo tiene un color y un nivel de dificultad, de fácil a muy difícil.",
+        `Podés equivocarte ${total} ${plural(total, "vez", "veces")}. Repetir una combinación no cuenta.`,
+      colors: "El color de cada grupo indica su dificultad.",
     },
   },
   quiz: {
@@ -1120,14 +1081,12 @@ export const es = {
     noPuzzle:
       "Con estos filtros no hay preguntas suficientes para armar el quiz. Activá más series.",
     help: {
-      goal: (options: number) =>
-        `Cada día hay una pregunta rebuscada sobre la historia. La respuesta es un personaje: elegilo entre ${options} opciones, que aparecen siempre en un orden distinto.`,
+      goal: "Hay una pregunta nueva cada día, con las opciones en orden aleatorio.",
       attempts: (total: number) =>
         total === 1
-          ? "Tenés un solo intento: elegí con cuidado."
+          ? "Tenés un solo intento."
           : `Tenés ${total} intentos. Cada opción incorrecta queda descartada.`,
-      attemptsVersus:
-        "En una sala podés seguir eligiendo: cada opción incorrecta queda marcada y cada una que elegís cuenta como un intento, hasta dar con la correcta.",
+      attemptsVersus: "En una sala podés seguir eligiendo hasta acertar; cada opción cuenta como un intento.",
       hover: "Pasá el cursor por un nombre para ver al personaje.",
     },
   },
@@ -1185,10 +1144,9 @@ export const es = {
     noRounds:
       "Con estos filtros no hay personajes suficientes para el reto. Activá más series.",
     help: (goals: readonly number[]) => [
-      "Cada día hay 3 rondas. En cada una ves un personaje con una parte en gris y le buscás el color con los controles de tono, saturación y brillo: la imagen se pinta mientras los movés.",
-      "Cada ronda tiene un solo envío. Cuanto más cerca del color correcto, más puntos, de 0 a 10. Después ves tu color al lado del correcto y la imagen original.",
-      "La ayuda marca en el tono una franja de 60° donde está el color correcto y le resta 1 punto a esa ronda.",
-      `Ganás si el promedio de las 3 rondas supera la meta de tu dificultad: más de ${goalText(goals[0])} en Fácil, más de ${goalText(goals[1])} en Normal y más de ${goalText(goals[2])} en Difícil. Cada dificultad es otro reto del día.`,
+      "Son 3 rondas. Ajustá tono, saturación y brillo hasta dar con el color de la parte en gris, y confirmá: hay un solo envío por ronda.",
+      "Cuanto más cerca del color correcto, más puntos (de 0 a 10). La ayuda marca la zona del tono, pero resta 1 punto.",
+      `Ganás si el promedio supera ${goalText(goals[0])} en Fácil, ${goalText(goals[1])} en Normal o ${goalText(goals[2])} en Difícil. Cada dificultad es otro reto del día.`,
     ],
   },
   // Modos de grupos (SPEC "Grupos"): lo común a Conexiones, Impostor y Venn.
@@ -1199,8 +1157,7 @@ export const es = {
     // Los nombres de los grupos son frases ("Tienen forma de Alola"): se separan con puntos y no con comas.
     names: (names: readonly string[]) => names.join(" · "),
     lives: (left: number, total: number) => `Errores que podés cometer: ${left} de ${total}`,
-    doubtfulHelp: "Los casos discutibles nunca aparecen: si algo depende de una forma o de una versión del juego, queda afuera.",
-    levelsHelp: "Fácil usa los grupos más conocidos (tipos, generaciones, colores, legendarios…). Normal y Difícil suman evoluciones, forma del cuerpo, debilidades, estadísticas y nombres.",
+    levelsHelp: "Fácil usa los grupos más conocidos; Normal y Difícil suman otros más rebuscados.",
   },
   // Conexiones (motor `group-puzzle`).
   groupPuzzle: {
@@ -1230,11 +1187,10 @@ export const es = {
     shareLine: (level: string, size: number, won: boolean, mistakes: number) =>
       `${level} · ${size} × ${size} · ${won ? `resuelto con ${mistakes} ${plural(mistakes, "error", "errores")}` : "sin resolver"}`,
     help: {
-      goal: "Conexiones: el tablero esconde tantos grupos como filas (4 de 4 o 5 de 5). Elegí los que creas que van juntos y enviá.",
-      result: "Si acertás, el grupo se revela con su nombre. Si no, te decimos cuántos de los elegidos coinciden.",
-      mistakes: (base: number) => `Podés equivocarte ${base} veces en 4 × 4 y ${base + 1} en 5 × 5. Repetir una combinación no cuenta como error.`,
-      crossings: "En Fácil, cada uno encaja en un solo grupo. En Normal y Difícil algunos encajan en dos, pero el tablero siempre tiene una única solución.",
-      hints: "Normal trae 1 pista y Difícil, 2. Cada una marca con un número a un integrante de cada grupo que falta.",
+      goal: "Son 4 grupos de 4, o 5 de 5. Elegí los que van juntos y enviá; si no forman un grupo, te decimos cuántos coinciden.",
+      mistakes: (base: number) => `Podés equivocarte ${base} veces (${base + 1} en 5 × 5). Repetir una combinación no cuenta.`,
+      crossings: "En Normal y Difícil algunos encajan en dos grupos, pero hay una sola solución.",
+      hints: "Normal trae 1 pista y Difícil, 2: cada una marca un integrante de cada grupo que falta.",
     },
   },
   // Impostor (motor `odd-one-out`).
@@ -1256,10 +1212,8 @@ export const es = {
     result: (hits: number, total: number) => `Acertaste ${hits} de ${total} rondas.`,
     shareLine: (level: string, hits: number, total: number) => `${level} · ${hits}/${total} rondas`,
     help: {
-      goal: (rounds: number) => `Son ${rounds} rondas. En cada una hay seis: cinco comparten algo y uno no. Encontrá al que no pertenece.`,
-      lives: (lives: number) => `Con ${lives} fallos se termina la partida. Para ganar hay que llegar al final.`,
-      reveal: "Después de cada elección se muestra qué compartían los otros cinco.",
-      disguise: "En Normal y Difícil, el impostor se parece a los demás en otras cosas. Siempre hay una sola respuesta.",
+      goal: (rounds: number) => `Son ${rounds} rondas de seis: cinco comparten algo y uno no.`,
+      lives: (lives: number) => `Ganás si llegás al final; con ${lives} fallos se termina la partida.`,
     },
   },
   // Venn (motor `venn`).
@@ -1293,9 +1247,9 @@ export const es = {
     lostSummary: (level: string, right: number, total: number) => `${level} · Ubicaste bien a ${right} de ${total}.`,
     shareLine: (level: string, won: boolean, checks: number) => `${level} · ${won ? `${checks} ${plural(checks, "comprobación", "comprobaciones")}` : "sin resolver"}`,
     help: {
-      goal: "Cada círculo es un grupo. Hay ocho para ubicar y ocho zonas: las de un solo círculo, las que comparten dos, el centro y afuera de todos.",
-      play: "Tocá uno y después su zona. Para cambiarlo de lugar, tocalo de nuevo; si tocás dos veces, vuelve a la bandeja. Con el mouse también podés arrastrarlo (de la bandeja a una zona, de una zona a otra o de vuelta a la bandeja) y, al pasar por una zona, ves a qué grupos pertenece.",
-      check: (checks: number) => `Cuando estén los ocho, comprobá. Los que están bien quedan fijos y los demás vuelven. Tenés ${checks} comprobaciones.`,
+      goal: "Cada círculo es un grupo. Van ocho, uno en cada zona (contando la de afuera).",
+      play: "Tocá uno y después su zona, o arrastralo con el mouse: así también podés ordenar los de abajo. Tocándolo dos veces vuelve a la bandeja.",
+      check: (checks: number) => `Con los ocho puestos, comprobá: los correctos quedan fijos. Tenés ${checks} comprobaciones.`,
     },
   },
   shell: {

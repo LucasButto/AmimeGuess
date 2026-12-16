@@ -6,20 +6,15 @@ interface ImageRevealHelpProps {
   variant: RevealVariant;
 }
 
-/** Lo que el motor de imagen aporta al "Cómo se juega": la meta según la variante, los pasos y los interruptores. */
+/** Lo que el motor de imagen aporta al "Cómo se juega": cómo se revela la imagen y qué se puede apagar. */
 export function ImageRevealHelp({ variant }: ImageRevealHelpProps) {
   return (
     <div className={styles.root}>
-      <p>{es.imageReveal.help.goal[variant]}</p>
-
       <section>
         <h3 className={styles.title}>{es.imageReveal.help.stepsTitle}</h3>
         <p>{es.imageReveal.help.steps}</p>
-      </section>
-
-      <section>
-        <h3 className={styles.title}>{es.imageReveal.help.difficultyTitle}</h3>
-        <p>{variant === 'zoom-silhouette' ? es.imageReveal.help.difficultyNoColors : es.imageReveal.help.difficulty}</p>
+        {/* Con una silueta ampliada no hay colores que mostrar. */}
+        {variant !== 'zoom-silhouette' && <p>{es.imageReveal.help.colors}</p>}
       </section>
     </div>
   );
