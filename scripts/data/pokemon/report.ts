@@ -89,9 +89,7 @@ export function printReport({
       `${`${dexContents.length}/${entities.length}`.padStart(9)} ${pct(dexContents.length, entities.length)}`,
   );
 
-  const groupsWithoutEggs = entities.filter((entity) => (entity.attrs.gruposHuevo as string[]).length === 0).length;
   line();
-  line(`Grupos huevo: ${entities.length - groupsWithoutEggs}/${entities.length} especies con al menos un grupo.`);
 
   const masked = dexContents.filter((content) => String(content.payload.text).includes('???')).length;
   line(`Descripciones: ${dexContents.length} en español; el nombre se enmascaró en ${masked}.`);

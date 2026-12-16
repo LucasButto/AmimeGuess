@@ -34,10 +34,6 @@ function makeSpecies(overrides: Partial<Species> = {}): Species {
     generation: { name: 'generation-i' },
     color: { name: 'green', url: 'https://pokeapi.co/api/v2/pokemon-color/5/' },
     habitat: { name: 'grassland', url: 'https://pokeapi.co/api/v2/pokemon-habitat/3/' },
-    egg_groups: [
-      { name: 'monster', url: 'https://pokeapi.co/api/v2/egg-group/1/' },
-      { name: 'plant', url: 'https://pokeapi.co/api/v2/egg-group/7/' },
-    ],
     evolution_chain: { url: 'https://pokeapi.co/api/v2/evolution-chain/1/' },
     flavor_text_entries: [flavor('Una semilla\nde BULBASAUR.', 'shield', 34)],
     varieties: [{ is_default: true, pokemon: { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' } }],
@@ -78,8 +74,6 @@ const spanishNames: Record<string, string> = {
   'https://pokeapi.co/api/v2/type/4/': 'Veneno',
   'https://pokeapi.co/api/v2/pokemon-color/5/': 'Verde',
   'https://pokeapi.co/api/v2/pokemon-habitat/3/': 'pradera',
-  'https://pokeapi.co/api/v2/egg-group/1/': 'Monstruo',
-  'https://pokeapi.co/api/v2/egg-group/7/': 'Planta',
   'https://pokeapi.co/api/v2/ability/65/': 'Espesura',
   'https://pokeapi.co/api/v2/ability/34/': 'Clorofila',
 };
@@ -313,7 +307,6 @@ describe('buildEntity', () => {
       altura: 0.7,
       peso: 6.9,
       habitat: 'Pradera',
-      gruposHuevo: ['Monstruo', 'Planta'],
       habilidad: 'Espesura',
       totalEstadisticas: 318,
     });

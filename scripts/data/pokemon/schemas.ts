@@ -21,7 +21,6 @@ export const speciesSchema = z.object({
   generation: z.object({ name: z.string() }),
   color: named,
   habitat: named.nullable(),
-  egg_groups: z.array(named),
   evolution_chain: z.object({ url: z.string() }),
   flavor_text_entries: z.array(z.object({ flavor_text: z.string(), language, version: named })),
   varieties: z.array(z.object({ is_default: z.boolean(), pokemon: named })),
@@ -57,7 +56,7 @@ const chainLinkSchema: z.ZodType<ChainLink> = z.lazy(() =>
 
 export const evolutionChainSchema = z.object({ id: z.number().int(), chain: chainLinkSchema });
 
-/** Tipos, colores, hábitats, grupos huevo y habilidades: solo importan los nombres traducidos. */
+/** Tipos, colores, hábitats y habilidades: solo importan los nombres traducidos. */
 export const namedResourceSchema = z.object({ names: z.array(nameEntry) });
 
 export type Species = z.infer<typeof speciesSchema>;

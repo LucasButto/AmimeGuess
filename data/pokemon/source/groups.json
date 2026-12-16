@@ -1,0 +1,194 @@
+[
+  {
+    "id": "iniciales",
+    "name": "Iniciales y sus evoluciones",
+    "category": "Historia",
+    "level": 1,
+    "lines": ["bulbasaur", "charmander", "squirtle", "chikorita", "cyndaquil", "totodile", "treecko", "torchic", "mudkip", "turtwig", "chimchar", "piplup", "snivy", "tepig", "oshawott", "chespin", "fennekin", "froakie", "rowlet", "litten", "popplio", "grookey", "scorbunny", "sobble", "sprigatito", "fuecoco", "quaxly"],
+    "doubtful": ["pichu", "pikachu", "raichu", "eevee", "vaporeon", "jolteon", "flareon", "espeon", "umbreon", "leafeon", "glaceon", "sylveon"],
+    "verified": false
+  },
+  {
+    "id": "evoluciones-de-eevee",
+    "name": "Evoluciones de Eevee",
+    "category": "Evolución",
+    "level": 1,
+    "members": ["vaporeon", "jolteon", "flareon", "espeon", "umbreon", "leafeon", "glaceon", "sylveon"],
+    "doubtful": ["eevee"],
+    "verified": false
+  },
+  {
+    "id": "fosiles",
+    "name": "Revividos de un fósil (y sus evoluciones)",
+    "category": "Historia",
+    "level": 1,
+    "lines": ["omanyte", "kabuto", "aerodactyl", "lileep", "anorith", "cranidos", "shieldon", "tirtouga", "archen", "tyrunt", "amaura", "dracozolt", "arctozolt", "dracovish", "arctovish"],
+    "doubtful": ["genesect"],
+    "verified": false
+  },
+  {
+    "id": "roedores-electricos",
+    "name": "Pikachu y los roedores eléctricos",
+    "category": "Historia",
+    "level": 1,
+    "members": ["pichu", "pikachu", "raichu", "plusle", "minun", "pachirisu", "emolga", "dedenne", "togedemaru", "morpeko", "pawmi", "pawmo", "pawmot"],
+    "doubtful": ["mimikyu", "marill", "azurill", "azumarill"],
+    "verified": false
+  },
+  {
+    "id": "pseudolegendarios",
+    "name": "Pseudolegendarios",
+    "category": "Historia",
+    "level": 2,
+    "members": ["dragonite", "tyranitar", "salamence", "metagross", "garchomp", "hydreigon", "goodra", "kommo-o", "dragapult", "baxcalibur"],
+    "doubtful": ["dratini", "dragonair", "larvitar", "pupitar", "bagon", "shelgon", "beldum", "metang", "gible", "gabite", "deino", "zweilous", "goomy", "sliggoo", "jangmo-o", "hakamo-o", "dreepy", "drakloak", "frigibax", "arctibax", "slaking", "archaludon"],
+    "verified": false
+  },
+  {
+    "id": "ultraentes",
+    "name": "Ultraentes",
+    "category": "Historia",
+    "level": 2,
+    "members": ["nihilego", "buzzwole", "pheromosa", "xurkitree", "celesteela", "kartana", "guzzlord", "poipole", "naganadel", "stakataka", "blacephalon"],
+    "doubtful": ["necrozma", "cosmog", "cosmoem", "solgaleo", "lunala"],
+    "verified": false
+  },
+  {
+    "id": "paradojas",
+    "name": "Pokémon Paradoja",
+    "category": "Historia",
+    "level": 2,
+    "members": ["great-tusk", "scream-tail", "brute-bonnet", "flutter-mane", "slither-wing", "sandy-shocks", "roaring-moon", "walking-wake", "gouging-fire", "raging-bolt", "iron-treads", "iron-bundle", "iron-hands", "iron-jugulis", "iron-moth", "iron-thorns", "iron-valiant", "iron-leaves", "iron-boulder", "iron-crown", "koraidon", "miraidon"],
+    "verified": false
+  },
+  {
+    "id": "legendarios-regi",
+    "name": "Los titanes legendarios (Regi)",
+    "category": "Historia",
+    "level": 2,
+    "members": ["regirock", "regice", "registeel", "regigigas", "regieleki", "regidrago"],
+    "verified": false
+  },
+  {
+    "id": "tapus",
+    "name": "Espíritus guardianes de Alola",
+    "category": "Historia",
+    "level": 2,
+    "members": ["tapu-koko", "tapu-lele", "tapu-bulu", "tapu-fini"],
+    "verified": false
+  },
+  {
+    "id": "tesoros-de-la-ruina",
+    "name": "Los cuatro tesoros malditos de Paldea",
+    "category": "Historia",
+    "level": 2,
+    "members": ["wo-chien", "chien-pao", "ting-lu", "chi-yu"],
+    "verified": false
+  },
+  {
+    "id": "espadachines-misticos",
+    "name": "Espadachines místicos",
+    "category": "Historia",
+    "level": 3,
+    "members": ["cobalion", "terrakion", "virizion", "keldeo"],
+    "verified": false
+  },
+  {
+    "id": "fuerzas-de-la-naturaleza",
+    "name": "Los genios de la naturaleza",
+    "category": "Historia",
+    "level": 3,
+    "members": ["tornadus", "thundurus", "landorus", "enamorus"],
+    "verified": false
+  },
+  {
+    "id": "portadas",
+    "name": "Salieron en la portada de un juego principal",
+    "category": "Historia",
+    "level": 2,
+    "members": ["venusaur", "charizard", "blastoise", "pikachu", "eevee", "ho-oh", "lugia", "suicune", "groudon", "kyogre", "rayquaza", "dialga", "palkia", "giratina", "reshiram", "zekrom", "kyurem", "xerneas", "yveltal", "solgaleo", "lunala", "necrozma", "zacian", "zamazenta", "koraidon", "miraidon"],
+    "doubtful": ["arceus", "zygarde", "ivysaur", "wartortle", "charmeleon", "eternatus", "terapagos", "ogerpon", "mewtwo", "rowlet", "cyndaquil", "oshawott"],
+    "verified": false
+  },
+  {
+    "id": "tortugas",
+    "name": "Tortugas",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["squirtle", "wartortle", "blastoise", "torkoal", "turtwig", "grotle", "torterra", "tirtouga", "carracosta", "turtonator", "chewtle", "drednaw", "terapagos"],
+    "doubtful": ["shuckle", "shieldon", "bastiodon", "lapras"],
+    "verified": false
+  },
+  {
+    "id": "felinos",
+    "name": "Felinos",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["meowth", "persian", "perrserker", "skitty", "delcatty", "shinx", "luxio", "luxray", "glameow", "purugly", "purrloin", "liepard", "litleo", "pyroar", "espurr", "meowstic", "litten", "torracat", "incineroar", "zeraora", "solgaleo", "sprigatito", "floragato", "meowscarada"],
+    "doubtful": ["mew", "mewtwo", "eevee", "vaporeon", "jolteon", "flareon", "espeon", "umbreon", "leafeon", "glaceon", "sylveon", "raikou", "entei", "suicune", "sneasel", "weavile", "sneasler", "absol", "zangoose", "chien-pao", "azelf", "uxie", "mesprit", "victini", "mimikyu", "cosmog", "furfrou", "raging-bolt", "gouging-fire", "walking-wake", "miraidon", "nickit", "thievul", "growlithe", "arcanine"],
+    "verified": false
+  },
+  {
+    "id": "monos",
+    "name": "Monos y simios",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["mankey", "primeape", "annihilape", "aipom", "ambipom", "chimchar", "monferno", "infernape", "pansage", "simisage", "pansear", "simisear", "panpour", "simipour", "oranguru", "passimian", "grookey", "thwackey", "rillaboom", "zarude"],
+    "doubtful": ["slakoth", "vigoroth", "slaking", "darumaka", "darmanitan", "iron-hands", "sudowoodo", "hariyama", "makuhita", "grafaiai", "shroodle", "munkidori"],
+    "verified": false
+  },
+  {
+    "id": "hongos",
+    "name": "Hongos",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["paras", "parasect", "shroomish", "breloom", "foongus", "amoonguss", "morelull", "shiinotic", "brute-bonnet"],
+    "doubtful": ["toedscool", "toedscruel", "vileplume", "gloom", "oddish"],
+    "verified": false
+  },
+  {
+    "id": "osos",
+    "name": "Osos",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["teddiursa", "ursaring", "ursaluna", "cubchoo", "beartic", "pancham", "pangoro", "stufful", "bewear", "kubfu", "urshifu"],
+    "doubtful": ["munchlax", "snorlax", "spinda", "komala", "slaking", "regigigas"],
+    "verified": false
+  },
+  {
+    "id": "murcielagos",
+    "name": "Murciélagos",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["zubat", "golbat", "crobat", "woobat", "swoobat", "noibat", "noivern"],
+    "doubtful": ["gligar", "gliscor", "lunala", "gengar"],
+    "verified": false
+  },
+  {
+    "id": "serpientes",
+    "name": "Serpientes",
+    "category": "Inspiración",
+    "level": 2,
+    "members": ["ekans", "arbok", "seviper", "snivy", "servine", "serperior", "silicobra", "sandaconda"],
+    "doubtful": ["onix", "steelix", "dratini", "dragonair", "dragonite", "milotic", "gyarados", "rayquaza", "zygarde", "dunsparce", "dudunsparce", "huntail", "gorebyss", "eelektrik", "eelektross", "tynamo", "orthworm", "giratina", "sealeo", "hydrapple", "dipplin"],
+    "verified": false
+  },
+  {
+    "id": "conejos",
+    "name": "Conejos y liebres",
+    "category": "Inspiración",
+    "level": 3,
+    "members": ["buneary", "lopunny", "bunnelby", "diggersby", "scorbunny", "raboot", "cinderace"],
+    "doubtful": ["azurill", "marill", "azumarill", "plusle", "minun", "nidoran-f", "nidorina", "nidoqueen", "nidoran-m", "nidorino", "nidoking", "whismur", "jigglypuff", "wigglytuff", "igglybuff", "victini", "eevee", "umbreon", "audino", "wigglytuff", "iron-bundle"],
+    "verified": false
+  },
+  {
+    "id": "pinguinos",
+    "name": "Pingüinos",
+    "category": "Inspiración",
+    "level": 3,
+    "members": ["piplup", "prinplup", "empoleon", "eiscue"],
+    "doubtful": ["delibird", "iron-bundle", "psyduck", "golduck"],
+    "verified": false
+  }
+]

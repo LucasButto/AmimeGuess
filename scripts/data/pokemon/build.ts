@@ -110,16 +110,15 @@ async function fetchStages(species: Species[]): Promise<Map<string, number>> {
   return stages;
 }
 
-/** Nombres en español de tipos, colores, hábitats, grupos huevo y habilidades, por URL. */
+/** Nombres en español de tipos, colores, hábitats y habilidades, por URL. */
 async function fetchSpanishNames(species: Species[], pokemon: PokemonData[]): Promise<(url: string) => string> {
   const urls = unique([
     ...species.map((entry) => entry.color.url),
     ...species.flatMap((entry) => (entry.habitat ? [entry.habitat.url] : [])),
-    ...species.flatMap((entry) => entry.egg_groups.map((group) => group.url)),
     ...pokemon.flatMap((entry) => entry.types.map((type) => type.type.url)),
     ...pokemon.map((entry) => mainAbilityUrl(entry.abilities)),
   ]);
-  step(`Recursos con nombre (tipos, colores, hábitats, grupos huevo, habilidades): ${urls.length}`);
+  step(`Recursos con nombre (tipos, colores, hábitats, habilidades): ${urls.length}`);
 
   const resources = await mapPool(urls, FETCH_TASKS, (url) => getJson(url, namedResourceSchema));
   const names = new Map<string, string>();
@@ -309,7 +308,7 @@ async function fetchWikidexTexts(species: Species[]): Promise<Map<string, { text
 // --- 4. Validación ----------------------------------------------------------
 
 const REQUIRED_ATTRS = [
-  'numero', 'inicial', 'tipo1', 'tipo2', 'generacion', 'colores', 'etapa', 'altura', 'peso', 'habitat', 'gruposHuevo', 'habilidad',
+  'numero', 'inicial', 'tipo1', 'tipo2', 'generacion', 'colores', 'etapa', 'altura', 'peso', 'habitat', 'habilidad',
   'ps', 'ataque', 'defensa', 'ataqueEspecial', 'defensaEspecial', 'velocidad', 'totalEstadisticas',
 ];
 

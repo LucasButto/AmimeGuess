@@ -222,7 +222,7 @@ export interface EntityInput {
   pokemon: PokemonData;
   /** Etapa evolutiva sobre la cadena completa. */
   stage: number;
-  /** Nombre en español de un recurso de la API (tipo, color, hábitat, grupo huevo, habilidad), por URL. */
+  /** Nombre en español de un recurso de la API (tipo, color, hábitat, habilidad), por URL. */
   spanish: (url: string) => string;
 }
 
@@ -269,7 +269,6 @@ export function buildEntity({ species, pokemon, stage, spanish }: EntityInput): 
       altura: pokemon.height / 10,
       peso: pokemon.weight / 10,
       habitat: species.habitat ? capitalizeFirst(spanish(species.habitat.url)) : null,
-      gruposHuevo: species.egg_groups.map((group) => spanish(group.url)),
       habilidad: spanish(mainAbilityUrl(pokemon.abilities)),
       ...baseStats(pokemon.stats),
     },

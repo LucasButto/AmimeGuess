@@ -21,7 +21,9 @@
     "data:naruto": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/naruto/build.ts",
     "data:yugioh": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/yugioh/build.ts",
     "data:color": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/color.ts",
-    "data:pokemon-stat-forms": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/pokemon/stat-forms.ts"
+    "data:pokemon-groups": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/pokemon/build-groups.ts",
+    "data:pokemon-stat-forms": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/pokemon/stat-forms.ts",
+    "data:pokemon-gigamax": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/data/pokemon/gigamax.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
