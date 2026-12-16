@@ -74,7 +74,7 @@ function Control({ id, label, value, max, valueText, track, bands = [], disabled
   );
 }
 
-interface ColorControlsProps {
+export interface ColorControlsProps {
   pick: Hsv;
   onChange: (pick: Hsv) => void;
   /** Al soltar un control: guardar ya lo elegido (mientras se arrastra se guarda con una pausa). */
@@ -84,6 +84,11 @@ interface ColorControlsProps {
   disabled?: boolean;
 }
 
+/** La barra del tono, con la franja de la ayuda: la usan las tres barras y la paleta. */
+export function HueControl({ pick, onChange, onCommit, hint, disabled = false }: ColorControlsProps) {
+  return <Control id="hue" label={copy.hue} value={pick.h} max={359} valueText={copy.hueValue(pick.h)} track={HUE_TRACK} bands={bandsOf(hint)} disabled={disabled} onChange={(value) => onChange({ ...pick, h: value })} onCommit={onCommit} />;
+}
+
 /** Los tres controles del color, cada uno con el degradado de su eje como en el prototipo: tono, saturación y brillo. */
 export function ColorControls({ pick, onChange, onCommit, hint, disabled = false }: ColorControlsProps) {
   const { h, s, v } = pick;
@@ -91,7 +96,7 @@ export function ColorControls({ pick, onChange, onCommit, hint, disabled = false
   const brightnessTrack = `linear-gradient(to right, #000000, ${rgbToHex(hsvToRgb({ h, s, v: 100 }))})`;
   return (
     <div className={styles.controls} role="group" aria-label={copy.controls} data-part="controls" data-hint={hint ? '' : undefined}>
-      <Control id="hue" label={copy.hue} value={h} max={359} valueText={copy.hueValue(h)} track={HUE_TRACK} bands={bandsOf(hint)} disabled={disabled} onChange={(value) => onChange({ ...pick, h: value })} onCommit={onCommit} />
+      <HueControl pick={pick} onChange={onChange} onCommit={onCommit} hint={hint} disabled={disabled} />
       <Control id="saturation" label={copy.saturation} value={s} max={100} valueText={copy.percentValue(s)} track={saturationTrack} disabled={disabled} onChange={(value) => onChange({ ...pick, s: value })} onCommit={onCommit} />
       <Control id="brightness" label={copy.brightness} value={v} max={100} valueText={copy.percentValue(v)} track={brightnessTrack} disabled={disabled} onChange={(value) => onChange({ ...pick, v: value })} onCommit={onCommit} />
     </div>

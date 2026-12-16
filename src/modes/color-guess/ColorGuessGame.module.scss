@@ -92,6 +92,14 @@
 }
 
 .side { display: grid; gap: t.$space-4; min-inline-size: 0; align-content: start; }
+.pickerSwitch { min-inline-size: 0; }
+// En el teléfono, el interruptor del selector y el botón de la ayuda comparten la fila si entran; la ayuda abierta baja a la suya.
+.side:has(> .pickerSwitch) {
+  @include m.app-shell { display: flex; flex-wrap: wrap; align-items: center; gap: t.$space-2 t.$space-4; }
+  @include m.app-shell-desktop { display: grid; align-items: stretch; gap: t.$space-4; }
+  > .hintArea { @include m.app-shell { flex: 1 1 9rem; } }
+  > .hintArea[data-asking] { @include m.app-shell { flex-basis: 100%; } }
+}
 
 // --- Los controles ---
 .controls { display: grid; gap: t.$space-3; min-inline-size: 0; }
@@ -164,6 +172,40 @@
   &:focus-visible::-moz-range-thumb { outline: 0.1875rem solid t.token('focus-color'); outline-offset: 0.125rem; }
 }
 
+// --- La paleta: el cuadro de saturación y brillo, y debajo la muestra con la barra del tono ---
+.paletteArea {
+  position: relative;
+  block-size: 12rem;
+  min-inline-size: 0;
+  border: 1px solid t.token('ink');
+  background:
+    linear-gradient(to top, rgb(0 0 0), transparent),
+    linear-gradient(to right, rgb(255 255 255), transparent),
+    var(--hue);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.paletteRange { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.paletteThumb {
+  --size: 1.75rem;
+  position: absolute;
+  inset-block-start: calc(var(--y) * 100% - var(--size) / 2);
+  inset-inline-start: calc(var(--x) * 100% - var(--size) / 2);
+  inline-size: var(--size);
+  block-size: var(--size);
+  border: 0.1875rem solid t.token('surface-panel');
+  border-radius: t.$radius-full;
+  box-shadow: 0 0 0 0.125rem t.token('ink');
+  background: var(--swatch);
+  pointer-events: none;
+}
+.paletteRange:focus-visible ~ .paletteThumb { outline: 0.1875rem solid t.token('focus-color'); outline-offset: 0.125rem; }
+.paletteRow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: t.$space-3; min-inline-size: 0; }
+.paletteSample { display: grid; gap: t.$space-1; inline-size: 4.5rem; text-align: center; }
+.paletteSwatch { display: block; block-size: 2rem; border: 1px solid t.token('ink'); border-radius: t.$radius-sm; background: var(--swatch); }
+.paletteHex { font-size: t.$font-size-sm; font-variant-numeric: tabular-nums; line-height: t.$line-height-tight; }
+
 // En la barra de abajo del teléfono: cada control en una fila, con el nombre y el valor a la izquierda.
 .dockControls {
   min-inline-size: 0;
@@ -175,6 +217,21 @@
     .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: t.$space-3; }
     .control { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .controlLabel { flex-direction: row; justify-content: space-between; }
+  }
+  // La paleta: el cuadro a todo lo ancho; el nombre del tono queda solo para lectores de pantalla y la barra usa su lugar.
+  .palette {
+    gap: t.$space-2;
+    .paletteArea { block-size: 8.5rem; }
+    .paletteRow { gap: t.$space-2; }
+    .paletteSwatch { block-size: 1.25rem; }
+    .control { position: relative; grid-template-columns: minmax(0, 1fr); }
+    .controlLabel { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    // En horizontal, el cuadro y la barra lado a lado.
+    @include bp.landscape {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      .paletteArea { block-size: 5.5rem; }
+    }
   }
 }
 

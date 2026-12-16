@@ -12,16 +12,19 @@ import type { FinishReport, GameSession, GameShellProps } from '@/components/gam
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { InfoTip } from '@/components/ui/InfoTip';
+import { Switch } from '@/components/ui/Switch';
 import { useSound } from '@/components/skin/useSound';
 import { useHaptics } from '@/components/useHaptics';
 import { getLocalStorage, readState, STORAGE_PREFIX, writeState } from '@/engine/storage';
 import type { Entity } from '@/engine/types';
 import { es } from '@/i18n/es';
 import { ColorControls } from './ColorControls';
+import { ColorPalette } from './ColorPalette';
 import { ColorStage } from './ColorStage';
 import { ColorSummary } from './ColorSummary';
 import { hsvToRgb, rgbToHex } from './color';
 import { advance, averageOf, beatsGoal, confirmRound, DEFAULT_LEVEL, drawRounds, hintRange, imageOf, isFinished, LEVELS, poolOf, poolSizeOf, restoreState, ROUNDS, shareMarkOf, type DrawnRound } from './logic';
+import { readPicker, writePicker, type Picker } from './picker';
 import { usePractice } from './practice';
 import { ScoreMeter, Swatch } from './ResultParts';
 import { SUMMARY_READ_MS } from './summary';
@@ -118,6 +121,7 @@ export function ColorGuessBoard({ session, config, level, entities, rounds, prac
   const buzz = useHaptics();
   const dock = useDockTarget();
   const [askingHint, setAskingHint] = useState(false);
+  const [picker, setPicker] = useState<Picker>(() => readPicker(getLocalStorage()));
 
   const finished = isFinished(state);
   const over = finished || lost;
@@ -225,11 +229,18 @@ export function ColorGuessBoard({ session, config, level, entities, rounds, prac
     commit({ ...stateRef.current, draft: { ...stateRef.current.draft, hint: true } });
   }
 
+  function choosePicker(next: Picker) {
+    setPicker(next);
+    writePicker(getLocalStorage(), next);
+  }
+
   const picked = hsvToRgb(pick);
   const last = state.draft.advanced === ROUNDS - 1;
   const nextLabel = last ? copy.viewResult : copy.next;
   const image = imageOf(round.part, entity);
-  const controls = <ColorControls pick={pick} onChange={setPick} onCommit={() => save(stateRef.current)} hint={band} disabled={over || revealed} />;
+  const palette = picker === 'palette';
+  const Controls = palette ? ColorPalette : ColorControls;
+  const controls = <Controls pick={pick} onChange={setPick} onCommit={() => save(stateRef.current)} hint={band} disabled={over || revealed} />;
 
   if (over) {
     return (
@@ -269,8 +280,11 @@ export function ColorGuessBoard({ session, config, level, entities, rounds, prac
             </section>
           ) : (
             <>
+              <div className={styles.pickerSwitch}>
+                <Switch label={copy.paletteSwitch} checked={palette} onChange={(on) => choosePicker(on ? 'palette' : 'bars')} />
+              </div>
               {!dock && controls}
-              <div className={styles.hintArea}>
+              <div className={styles.hintArea} data-asking={askingHint || hint || undefined}>
                 {hint ? (
                   <p className={styles.hintNote} role="status">{copy.hintUsed}</p>
                 ) : askingHint ? (
@@ -292,7 +306,7 @@ export function ColorGuessBoard({ session, config, level, entities, rounds, prac
       </div>
       {revealed
         ? <DockAction label={nextLabel} onClick={goOn} />
-        : <DockAction label={copy.confirm} onClick={confirm} before={<div className={styles.dockControls} data-game-mode="color" data-dock-tall="">{controls}</div>} />}
+        : <DockAction label={copy.confirm} onClick={confirm} before={<div className={styles.dockControls} data-game-mode="color" data-dock-tall={palette ? 'xl' : ''}>{controls}</div>} />}
     </div>
   );
 }

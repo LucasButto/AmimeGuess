@@ -3,6 +3,11 @@
 @use 'mixins' as m;
 
 .switch {
+  --switch-w: var(--switch-skin-w, 3rem);
+  --switch-h: var(--switch-skin-h, 1.625rem);
+  --switch-knob: var(--switch-skin-knob, 1.125rem);
+  --switch-edge: var(--switch-skin-edge, 0.125rem);
+  --switch-gap: var(--switch-skin-gap, 0.125rem);
   @include m.touch-target;
   position: relative;
   display: flex;
@@ -25,7 +30,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  inline-size: 3rem;
+  inline-size: var(--switch-w);
   block-size: 100%;
   z-index: 1;
   margin: 0;
@@ -37,38 +42,41 @@
   }
 }
 
-// El riel: apagado, del color de un chip apagado; prendido, del de un chip prendido. La perilla se corre con `transform`.
+// El riel, con el marco de los chips: apagado, del color de un chip apagado; prendido, del de un chip prendido. La perilla se
+// corre con `transform` todo lo que le queda libre.
 .track {
-  position: relative;
+  --_fill: #{t.token('chip-fill')};
+  --_ink: #{t.token('chip-ink')};
+  --_edge: #{t.token('chip-edge')};
+  --_gap: calc(var(--switch-edge) + var(--switch-gap));
+  @include m.pixel-frame($fill: var(--_fill), $outer: var(--_edge), $inner: transparent, $width: var(--switch-edge), $inner-width: 0px, $clip: t.token('clip-chip'), $radius: t.token('chip-radius'));
   flex: none;
-  inline-size: 3rem;
-  block-size: 1.625rem;
-  border: 0.125rem solid t.token('chip-edge');
-  border-radius: t.token('chip-radius');
-  background: t.token('chip-fill');
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0.125rem;
-    inset-inline-start: 0.125rem;
-    inline-size: 1.125rem;
-    border-radius: t.token('chip-radius');
-    background: t.token('chip-ink');
-
-    @include bp.motion-ok {
-      transition: transform 0.15s ease-out;
-    }
-  }
+  inline-size: var(--switch-w);
+  block-size: var(--switch-h);
 
   .input:checked ~ & {
-    border-color: t.token('chip-on-edge');
-    background: t.token('chip-on-fill');
+    --_fill: #{t.token('chip-on-fill')};
+    --_ink: #{t.token('chip-on-ink')};
+    --_edge: #{t.token('chip-on-edge')};
+  }
+}
 
-    &::before {
-      background: t.token('chip-on-ink');
-      transform: translateX(1.375rem);
-    }
+.knob {
+  position: absolute;
+  inset-block-start: calc(50% - var(--switch-knob) / 2);
+  inset-inline-start: var(--_gap);
+  inline-size: var(--switch-knob);
+  block-size: var(--switch-knob);
+  border-radius: t.token('chip-radius');
+  clip-path: t.token('clip-chip');
+  background: var(--_ink);
+
+  @include bp.motion-ok {
+    transition: transform 0.15s ease-out;
+  }
+
+  .input:checked ~ .track & {
+    transform: translateX(calc(var(--switch-w) - 2 * var(--_gap) - var(--switch-knob))) rotate(var(--switch-skin-roll, 0deg));
   }
 }
 

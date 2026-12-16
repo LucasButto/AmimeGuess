@@ -1100,6 +1100,8 @@ export const es = {
     difficultyHelp:
       "Las tres dificultades tienen 3 rondas: cambia el promedio que hay que superar. Cada una es otro reto del día, con otros personajes.",
     controls: "Controles de color",
+    // Interruptor: apagado, las tres barras; prendido, el cuadro de color con la barra del tono.
+    paletteSwitch: "Usar paleta",
     hue: "Tono",
     saturation: "Saturación",
     brightness: "Brillo",

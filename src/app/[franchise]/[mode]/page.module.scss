@@ -114,6 +114,11 @@
   --app-dock-h: calc(var(--dock-tall-h, 14rem) + env(safe-area-inset-bottom));
   @include bp.landscape { --app-dock-h: calc(var(--dock-tall-h-landscape, 6rem) + env(safe-area-inset-bottom)); }
 }
+// Con controles más altos (`data-dock-tall='xl'`, la paleta del modo Color).
+.page[data-shell='app']:has([data-dock-tall='xl']) {
+  --dock-tall-h: 18rem;
+  --dock-tall-h-landscape: 7.5rem;
+}
 
 .appBar {
   @include m.app-shell {

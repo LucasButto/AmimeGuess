@@ -289,6 +289,22 @@
   }
 }
 
+// Los interruptores: una píldora pixelada como las de los filtros y una Poké Ball que rueda de un lado al otro.
+.root {
+  --switch-skin-w: 4rem;
+  --switch-skin-h: 2.25rem;
+  --switch-skin-knob: 1.5rem;
+  --switch-skin-edge: var(--px);
+  --switch-skin-gap: 0.1875rem;
+  --switch-skin-roll: 360deg;
+
+  [data-part='switch-knob'] {
+    border-radius: 0;
+    clip-path: none;
+    background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+  }
+}
+
 // Modo Color (sesión 36, propuesta A elegida por el usuario): cada control es una barra con el marco pixelado doble de los
 // paneles, la manija es la Poké Ball de la hoja de bolas (la misma imagen de las tarjetas de modo) y el puntaje de cada
 // ronda es una barra de PS que se llena: verde, amarilla o roja como en los juegos.
@@ -322,6 +338,28 @@
   }
 
   [data-part='controls'] label > span:first-child { text-transform: uppercase; }
+
+  // La paleta: el cuadro y la muestra llevan el mismo marco doble que las barras, y el punto es la misma Poké Ball.
+  [data-part='palette-area'],
+  [data-part='palette-swatch'] {
+    margin: 0.5625rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow:
+      0 0 0 0.1875rem var(--palette-frame),
+      0 0 0 0.375rem var(--palette-cream),
+      0 0 0 0.5625rem var(--palette-frame);
+  }
+  [data-part='palette-swatch'] {
+    margin: 0.1875rem;
+    box-shadow: 0 0 0 0.1875rem var(--palette-frame);
+  }
+  [data-part='palette-thumb'] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: url('/theme/pokemon/balls/poke.webp') center / contain no-repeat;
+  }
 
   // La línea que compara los colores, como una Poké Ball estirada: roja arriba de la manija y blanca abajo, con borde oscuro.
   [data-part='compare-line'] {
