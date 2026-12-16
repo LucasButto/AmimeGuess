@@ -349,8 +349,6 @@ export const es = {
     // Teléfono: el hub es una lista con el estado de hoy de cada modo.
     barProgress: (solved: number, total: number) =>
       `${solved} de ${total} ${plural(total, "reto", "retos")} de hoy`,
-    play: "Jugar",
-    continue: "Seguir",
     // El estado de hoy de un modo, solo la palabra (hub del teléfono y Retos): pendiente, completado o fallido.
     rowState: {
       won: "Completado",

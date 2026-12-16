@@ -6,7 +6,7 @@
 .tag {
   display: inline-block;
   flex: none;
-  // Tan ancho como su texto aunque esté en una columna (debajo del nombre del Clásico).
+  // Tan ancho como su texto aunque esté en una columna.
   align-self: flex-start;
   inline-size: fit-content;
   padding: 0.125rem t.$space-2;
@@ -24,18 +24,6 @@
 
   &[data-state='lost'] {
     color: t.token('cell-incorrect');
-  }
-
-  // En la barra del Clásico va alineado con el nombre, sin el relleno de las filas de abajo.
-  &[data-on-bar='true'] {
-    padding-inline: 0;
-  }
-
-  // Sobre la barra de color del Clásico el verde y el rojo se pierden: un contorno claro fino los separa del fondo.
-  &[data-on-bar='true'][data-state='won'],
-  &[data-on-bar='true'][data-state='lost'] {
-    -webkit-text-stroke: 0.1875rem t.token('surface-panel');
-    paint-order: stroke fill;
   }
 
   // Sin leer todavía las partidas guardadas: ocupa su lugar (con el texto de "Pendiente") pero no se ve, para que la lista no salte.

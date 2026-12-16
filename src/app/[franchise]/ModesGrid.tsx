@@ -44,7 +44,7 @@ export function ModesGrid({ franchise, intro, modes, appShell = false, descripti
           {solved !== null && es.franchise.progress(solved.size, modes.length)}
         </p>
       </div>
-      {/* Teléfono: lista con el Clásico destacado y una fila por modo (nombre, qué es y cómo te fue hoy). */}
+      {/* Teléfono: una fila por modo (nombre, qué es y cómo te fue hoy). */}
       {appShell && (
         <ul className={styles.rows} aria-label={es.franchise.modesLabel}>
           {modes.map((mode, index) => {
@@ -52,7 +52,7 @@ export function ModesGrid({ franchise, intro, modes, appShell = false, descripti
             const href = `/${franchise}/${mode.slug}`;
             const stateText = modeStateText(state);
             return (
-              <li key={mode.slug} className={styles.rowItem} data-main={index === 0}>
+              <li key={mode.slug}>
                 <Link className={styles.row} href={href} data-state={state} onClick={(event) => leaveTo(event, href)} aria-label={state === 'unknown' ? mode.name : `${mode.name}: ${stateText}`}>
                   <span className={styles.rowIcon} aria-hidden="true">
                     <ModeIcon slug={mode.slug} index={index} current={false} solved={state === 'won'} variant="row" />
@@ -60,17 +60,10 @@ export function ModesGrid({ franchise, intro, modes, appShell = false, descripti
                   <span className={styles.rowText}>
                     <span className={styles.rowHead}>
                       <strong className={styles.rowName}>{mode.name}</strong>
-                      {index !== 0 && <ModeStateTag state={state} />}
+                      <ModeStateTag state={state} />
                     </span>
-                    {index === 0 ? (
-                      <ModeStateTag state={state} onBar />
-                    ) : (
-                      descriptions[mode.slug] && <span className={styles.rowLine}>{descriptions[mode.slug]}</span>
-                    )}
+                    {descriptions[mode.slug] && <span className={styles.rowLine}>{descriptions[mode.slug]}</span>}
                   </span>
-                  {index === 0 && (
-                    <span className={styles.rowPlay} aria-hidden="true">{state === 'won' || state === 'lost' ? es.franchise.continue : es.franchise.play}</span>
-                  )}
                 </Link>
               </li>
             );

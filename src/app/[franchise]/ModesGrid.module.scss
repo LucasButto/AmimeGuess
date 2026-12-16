@@ -66,8 +66,7 @@
 }
 
 // --- Lista de modos del teléfono ----------------------------------------------------------------------------------------
-// El Clásico va destacado arriba, con el color de la barra del tema y un solo botón; cada modo es una fila con su ícono, su
-// nombre, una línea de qué es y cómo te fue hoy.
+// Cada modo es una fila con su ícono, su nombre, una línea de qué es y cómo te fue hoy; el Clásico va primero.
 .rows {
   display: none;
   @include m.app-shell { display: grid; gap: t.$space-2; }
@@ -130,22 +129,6 @@
   font-size: t.$font-size-sm;
   line-height: t.$line-height-tight;
   color: t.token('ink-muted');
-}
-
-// El Clásico: el color de la barra de arriba del tema, su estado debajo del nombre y "Jugar" como único botón.
-.rowItem[data-main='true'] .row {
-  @include m.pixel-frame($fill: t.token('app-bar-fill'), $outer: t.token('app-bar-edge'), $inner: t.token('app-bar-inner'), $clip: t.token('clip-panel'), $radius: 0);
-  min-block-size: 4.5rem;
-  color: t.token('app-bar-ink');
-}
-
-.rowPlay {
-  flex: none;
-  padding: t.$space-2 t.$space-4;
-  border: t.token('rule-width') solid t.token('frame-color');
-  background: t.token('surface-panel');
-  color: t.token('ink');
-  font-weight: t.$font-weight-bold;
 }
 
 .creditsLink {
