@@ -34,6 +34,8 @@ $breakpoints: (
 // un cuadro centrado.
 $heights: (
   'tall': 512px,
+  // Desde acá el hub de la franquicia usa sus separaciones amplias; más bajo (una notebook con zoom) las junta.
+  'roomy': 800px,
 );
 
 @function viewport-height($name) {

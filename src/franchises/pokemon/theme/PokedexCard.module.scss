@@ -166,6 +166,11 @@
   @include bp.min-width('md') {
     @include m.display-size(t.$font-display-lg);
   }
+
+  // En 4K la letra grande crece más que la carcasa y partía el nombre.
+  @include bp.min-width('uhd') {
+    @include m.display-size(t.$font-display-md);
+  }
 }
 
 .screenStatus {

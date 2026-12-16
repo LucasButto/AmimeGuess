@@ -155,4 +155,10 @@
   font-size: t.$font-size-sm;
   font-weight: t.$font-weight-bold;
   line-height: t.$line-height-tight;
+
+  // Desde xl son 5 columnas: el nombre va en un renglón aunque pise un poco la separación.
+  @include bp.min-width('xl') {
+    max-inline-size: none;
+    white-space: nowrap;
+  }
 }

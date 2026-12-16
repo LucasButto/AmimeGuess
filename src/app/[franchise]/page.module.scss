@@ -14,6 +14,13 @@
   @include bp.min-width('md') {
     padding-block: t.$space-7 t.$space-6;
   }
+
+  // En una ventana ancha y baja se juntan las piezas para que todos los modos entren sin bajar.
+  @include bp.min-width('lg') {
+    gap: t.$space-3;
+
+    @include bp.min-height('roomy') { gap: t.$space-5; }
+  }
 }
 
 .header {

@@ -49,6 +49,9 @@
   @include bp.min-width('lg') {
     grid-template-columns: var(--mode-template-lg, repeat(var(--mode-cols-md, 2), minmax(0, 1fr)));
     column-gap: var(--mode-column-gap-lg, #{t.$space-4});
+    row-gap: t.$space-2;
+
+    @include bp.min-height('roomy') { row-gap: t.$space-4; }
   }
 
   @include bp.min-width('xl') {

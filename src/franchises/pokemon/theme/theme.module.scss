@@ -222,7 +222,9 @@
   }
 
   @include bp.min-width('xl') {
-    --mode-template-xl: minmax(0, 26rem) repeat(4, minmax(0, 1fr));
+    --mode-template-xl: minmax(0, 26rem) repeat(5, minmax(0, 1fr));
+    --mode-column-gap-lg: 1rem;
+    --mode-grid-max: 86rem;
     --mode-main-row: span 2;
   }
 
