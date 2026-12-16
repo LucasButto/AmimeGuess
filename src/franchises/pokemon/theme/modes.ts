@@ -16,7 +16,7 @@ export const MODE_LOOKS: Readonly<Record<string, { readonly ball: BallName }>> =
   // Los tres modos de grupos, con las bolas que aportó el usuario (2026-12-15). La Lujo es la de Movimiento insignia, que hoy está apagado.
   conexiones: { ball: "premier" },
   impostor: { ball: "lujo" },
-  venn: { ball: "ente" },
+  diagrama: { ball: "ente" },
 };
 
 /** La bola de un modo; uno nuevo sin entrada propia usa la Poké Ball. */

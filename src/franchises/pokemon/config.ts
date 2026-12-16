@@ -183,7 +183,7 @@ export const pokemonConfig = {
         ],
       },
     },
-    { slug: 'venn', name: 'Venn', engine: 'venn', venn: { difficulties: [{ levels: [1] }, { levels: [1, 2] }, { levels: [2, 3] }] } },
+    { slug: 'diagrama', name: 'Diagrama', engine: 'venn', venn: { difficulties: [{ levels: [1] }, { levels: [1, 2] }, { levels: [2, 3] }] } },
   ],
   // Retro de Game Boy Advance (sesión 15): paleta corta y plana, panel crema con tinta oscura, marcos negros
   // y rojo de Poké Ball. La piel (theme/) la usa a través de los tokens y de las variables --palette-*.

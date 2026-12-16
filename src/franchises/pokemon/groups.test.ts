@@ -14,7 +14,7 @@ const series: readonly string[] = pokemonConfig.series;
 const modeOf = (slug: string) => pokemonConfig.modes.find((mode) => mode.slug === slug)!;
 const puzzle = modeOf('conexiones') as Extract<(typeof pokemonConfig.modes)[number], { slug: 'conexiones' }>;
 const odd = modeOf('impostor') as Extract<(typeof pokemonConfig.modes)[number], { slug: 'impostor' }>;
-const venn = modeOf('venn') as Extract<(typeof pokemonConfig.modes)[number], { slug: 'venn' }>;
+const venn = modeOf('diagrama') as Extract<(typeof pokemonConfig.modes)[number], { slug: 'diagrama' }>;
 
 let data: FranchiseData;
 const catalogs = new Map<string, Catalog>();
@@ -125,7 +125,7 @@ describe('Venn', () => {
     venn.venn.difficulties.forEach(({ levels }, level) => {
       for (const { key, catalog, day } of cases()) {
         const where = `${key} d${level + 1} día ${day}`;
-        const reto = buildVenn(catalog, ctx('venn', `${key}~d${level + 1}`, day), levels);
+        const reto = buildVenn(catalog, ctx('diagrama', `${key}~d${level + 1}`, day), levels);
         expect(reto, where).not.toBeNull();
         expect(Object.values(reto!.solution).sort(), where).toEqual(Array.from({ length: REGIONS }, (_, region) => region));
         const groups = reto!.circles.map(({ id }) => catalog.all.find((group) => group.id === id)!);
@@ -143,7 +143,7 @@ describe('Venn con una sola generación', () => {
     for (const level of [1, 2]) {
       const { levels } = venn.venn.difficulties[level];
       for (const { key, catalog, day } of soloCases()) {
-        const reto = buildVenn(catalog, ctx('venn', `${key}~d${level + 1}`, day), levels);
+        const reto = buildVenn(catalog, ctx('diagrama', `${key}~d${level + 1}`, day), levels);
         expect(reto, `${key} d${level + 1} día ${day}`).not.toBeNull();
       }
     }

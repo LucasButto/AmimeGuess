@@ -174,7 +174,7 @@ export const es = {
       color: "Adiviná el color de una parte de tres Pokémon.",
       conexiones: "Agrupá a los Pokémon que tienen algo en común.",
       impostor: "Encontrá al Pokémon que no pertenece al grupo.",
-      venn: "Ubicá a cada Pokémon en su zona de los tres círculos.",
+      diagrama: "Ubicá a cada Pokémon en su zona de los tres círculos.",
     },
     "dragon-ball": {
       casillas: "Completá el tablero ubicando personajes.",

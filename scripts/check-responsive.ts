@@ -1174,7 +1174,7 @@ const ROUTES: RouteCheck[] = [
   { name: 'pokemon-conexiones', path: '/pokemon/conexiones', ready: GAME_READY, check: groupTilesLayout },
   { name: 'pokemon-conexiones-5x5', path: '/pokemon/conexiones', ready: GAME_READY, storage: { 'md:v1:size:pokemon:conexiones': '5' }, check: groupTilesLayout },
   { name: 'pokemon-impostor', path: '/pokemon/impostor', ready: GAME_READY, check: groupTilesLayout },
-  { name: 'pokemon-venn', path: '/pokemon/venn', ready: GAME_READY, check: groupTilesLayout },
+  { name: 'pokemon-diagrama', path: '/pokemon/diagrama', ready: GAME_READY, check: groupTilesLayout },
   {
     name: 'pokemon-mayor-o-menor-estadisticas',
     path: '/pokemon/mayor-o-menor',
